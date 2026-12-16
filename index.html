@@ -82,9 +82,10 @@ details[open] summary:after{content:"▴"}
 .tile .cn{flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:var(--navy);color:var(--gold2);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
 .tile .ar{flex:none;color:var(--gold);font-size:22px;font-weight:900;margin-right:2px}
 .tile.zero .cn{background:#E7E3D8;color:#8b8370}
-.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
 .back{flex:none;display:flex;align-items:center;gap:6px;background:var(--navy);color:var(--gold2);border:0;border-radius:12px;padding:8px 14px;font:900 14px Alexandria,Tahoma,sans-serif;cursor:pointer}
-.bar .bt{flex:1;min-width:0}
+.bar .back{align-self:flex-end}
+.bar .bt{width:100%;text-align:center}
 .bar .bt b{display:block;font-size:18px;font-weight:900;color:var(--navy);line-height:1.3}
 .bar .bt small{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
 .list{display:grid;gap:9px}
@@ -108,7 +109,7 @@ details[open] summary:after{content:"▴"}
 .rs .tx{flex:1;min-width:0}.rs .tx b{display:block;font-size:15.5px;font-weight:900;color:var(--navy);line-height:1.35}
 .rs .tx small{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
 .rs .ar{flex:none;color:var(--gold);font-size:20px;font-weight:900}
-.tobar{display:flex;justify-content:flex-start;margin-bottom:10px}
+.tobar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .foot{text-align:center;font-size:11px;color:#9a9a9a;margin-top:16px}
 </style>
 </head>

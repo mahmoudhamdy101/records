@@ -126,31 +126,31 @@ details[open] summary:after{content:"▴"}
 
   <div id="login" class="card">
    <div class="center" id="hdr1">ملف رقم <span class="badge" id="sn"></span></div><div class="center hide" id="hdr2" style="font-size:18px;font-weight:900;color:var(--navy)">البحث في سجلات الأفراد</div>
-   <label>اكتب كلمة السر</label>
+   <label>أدخل كلمة السر</label>
    <div class="otp" id="otp"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"></div>
-   <input id="code6" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="الكود المؤقت">
-   <button class="alt" id="toggle">معايا كود مؤقت (6 أرقام)</button>
+   <input id="code6" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="الكود (6 أرقام)">
+   <button class="alt" id="toggle">لديّ كود (6 أرقام)</button>
    <button class="btn" id="go">فتح البيانات</button>
    <div class="spin" id="spin"></div>
    <div class="msg" id="msg"></div>
   </div>
 
   <div id="srch" class="card hide">
-   <input class="sbox" id="q" placeholder="اكتب الاسم أو رقم الشرطة أو المسلسل" autocomplete="off">
-   <div class="shint" id="shint">اكتب حرفين على الأقل</div>
+   <input class="sbox" id="q" placeholder="ابحث بالاسم أو رقم الشرطة أو المسلسل" autocomplete="off">
+   <div class="shint" id="shint">أدخل حرفين على الأقل</div>
    <div class="res" id="res"></div>
   </div>
 
   <div id="view" class="hide">
-   <div class="tobar hide" id="tobar"><button class="back" onclick="toSearch_()">› رجوع للبحث</button></div>
+   <div class="tobar hide" id="tobar"><button class="back" onclick="toSearch_()">› العودة إلى البحث</button></div>
    <div class="card hero"><div class="rib hide" id="rib"></div>
-    <div class="phbox"><div class="photo" id="phw"><img id="ph" alt=""></div><div class="noph" id="noph">الصورة هتتضاف قريب</div><span class="badge" id="sn2"></span></div>
+    <div class="phbox"><div class="photo" id="phw"><img id="ph" alt=""></div><div class="noph" id="noph">ستُضاف الصورة قريبًا</div><span class="badge" id="sn2"></span></div>
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
    </div>
    <div id="main"><div id="grid"></div><div id="secs"></div></div>
    <div id="sub" class="hide"></div>
-   <div class="foot">البيانات بتتقفل لوحدها بعد 3 دقايق</div>
+   <div class="foot">تُغلق البيانات تلقائيًا بعد 3 دقائق</div>
   </div>
  </div>
 </div>
@@ -165,17 +165,17 @@ boxes.forEach(function(b,i){
   b.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!b.value&&i>0)boxes[i-1].focus();});
   b.addEventListener('paste',function(e){var t=(e.clipboardData.getData('text')||'').replace(/\D/g,'');if(t.length>=4){e.preventDefault();boxes.forEach(function(x,k){x.value=t[k]||''});open_();}});
 });
-$('toggle').onclick=function(){use6=!use6;$('otp').style.display=use6?'none':'flex';$('code6').style.display=use6?'block':'none';this.textContent=use6?'معايا كلمة السر (4 أرقام)':'معايا كود مؤقت (6 أرقام)';(use6?$('code6'):boxes[0]).focus();};
+$('toggle').onclick=function(){use6=!use6;$('otp').style.display=use6?'none':'flex';$('code6').style.display=use6?'block':'none';this.textContent=use6?'لديّ كلمة السر (4 أرقام)':'لديّ كود (6 أرقام)';(use6?$('code6'):boxes[0]).focus();};
 $('code6').onkeydown=function(e){if(e.key==='Enter')open_();};
 $('go').onclick=open_;
 function secret_(){return use6?$('code6').value.replace(/\D/g,''):boxes.map(function(b){return b.value}).join('');}
 function clear_(){boxes.forEach(function(b){b.value=''});$('code6').value='';}
 function esc(t){var d=document.createElement('div');d.textContent=(t===''||t==null)?'—':t;return d.innerHTML;}
 function open_(){
-  var s=secret_(); if(s.length<4){$('msg').textContent='اكتب الأرقام كاملة.';return;}
+  var s=secret_(); if(s.length<4){$('msg').textContent='أدخل الأرقام كاملة.';return;}
   $('go').disabled=true;$('spin').style.display='block';$('msg').textContent='';
   var body=PID?{id:PID,secret:s}:{action:'login',secret:s};
-  fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(PID?show_:loggedIn_).catch(function(){done_();$('msg').textContent='مشكلة في الاتصال، جرب تاني.';});
+  fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(PID?show_:loggedIn_).catch(function(){done_();$('msg').textContent='حدثت مشكلة في الاتصال، حاول مرة أخرى.';});
 }
 function done_(){$('go').disabled=false;$('spin').style.display='none';clear_();}
 function show_(r){
@@ -209,7 +209,7 @@ function show_(r){
 
 
 var SEARCH=!PID, TOKEN='', qT=null, qN=0;
-if(SEARCH){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='دخول للبحث';document.title='البحث — سجلات الأفراد';}
+if(SEARCH){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='الدخول إلى البحث';document.title='البحث — سجلات الأفراد';}
 function api_(b){return fetch(API,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()});}
 function bump_(){clearTimeout(timer);timer=setTimeout(lock_,3*60*1000);}
 function loggedIn_(r){
@@ -223,23 +223,23 @@ function toSearch_(){try{history.back();}catch(e){showSearch_();}}
 $('q').addEventListener('input',function(){clearTimeout(qT);qT=setTimeout(doSearch_,350);});
 function doSearch_(){
   var q=$('q').value.trim();bump_();
-  if(q.length<2&&!/^\d+$/.test(q)){$('res').innerHTML='';$('shint').textContent='اكتب حرفين على الأقل';return;}
-  var n=++qN;$('shint').textContent='بيدور...';
+  if(q.length<2&&!/^\d+$/.test(q)){$('res').innerHTML='';$('shint').textContent='أدخل حرفين على الأقل';return;}
+  var n=++qN;$('shint').textContent='جارٍ البحث...';
   api_({action:'search',token:TOKEN,q:q}).then(function(r){
     if(n!==qN)return;
     if(!r.ok){if(r.expired){lock_();$('msg').textContent=r.msg;}return;}
-    $('shint').textContent=r.items.length?('النتايج: '+r.items.length+(r.items.length>=40?' (أول 40 — دقق البحث)':'')):'مفيش نتايج';
+    $('shint').textContent=r.items.length?('عدد النتائج: '+r.items.length+(r.items.length>=40?' (أول 40 نتيجة — حدّد البحث أكثر)':'')):'لا توجد نتائج';
     $('res').innerHTML=r.items.map(function(it){return '<button class="rs" onclick="openP_(\''+String(it.id).replace(/\D/g,'')+'\')"><span class="badge">'+esc(it.id)+'</span><span class="tx"><b>'+esc(it.name)+'</b><small>'+esc(it.rank)+(it.num?' · '+esc(it.num):'')+'</small></span><span class="ar">‹</span></button>';}).join('');
-  }).catch(function(){if(n===qN)$('shint').textContent='مشكلة في الاتصال، جرب تاني.';});
+  }).catch(function(){if(n===qN)$('shint').textContent='حدثت مشكلة في الاتصال، حاول مرة أخرى.';});
 }
 function openP_(id){
-  $('shint').textContent='بيفتح...';
+  $('shint').textContent='جارٍ الفتح...';
   api_({action:'person',token:TOKEN,id:id}).then(function(r){
     if(!r.ok){if(r.expired){lock_();$('msg').textContent=r.msg;}else $('shint').textContent=r.msg;return;}
     $('srch').classList.add('hide');$('tobar').classList.remove('hide');
     show_(r);try{history.pushState({v:'main'},'');}catch(e){}
     $('shint').textContent='';
-  }).catch(function(){$('shint').textContent='مشكلة في الاتصال، جرب تاني.';});
+  }).catch(function(){$('shint').textContent='حدثت مشكلة في الاتصال، حاول مرة أخرى.';});
 }
 var P=null;
 var AC={'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
@@ -250,7 +250,7 @@ function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).so
 function renderTiles_(){
   var h='<div class="tiles">';
   (P.sections||[]).forEach(function(s,i){var a=ac_(s.title),n=s.rows.length;
-    var sub=n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][cols_(s).d]||'—')):'مفيش بيانات مسجلة';
+    var sub=n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][cols_(s).d]||'—')):'لا توجد بيانات مسجلة';
     h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'sec\','+i+')"><span class="ic">'+a[2]+'</span><span class="tt"><b>'+esc(s.title)+'</b><small>'+sub+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';});
   $('secs').innerHTML=h+'</div>';
 }
@@ -265,7 +265,7 @@ function render_(st){
   var a=ac_(s.title),c=cols_(s),h='';
   if(st.v==='sec'){
     h+='<div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b>'+esc(s.title)+' ('+s.rows.length+')</b><small>'+esc(P.name)+'</small></div></div>';
-    if(!s.rows.length)h+='<div class="empty2">مفيش بيانات مسجلة</div>';
+    if(!s.rows.length)h+='<div class="empty2">لا توجد بيانات مسجلة</div>';
     else{h+='<div class="list">';var ord=order_(s);
       ord.forEach(function(ri,k){var r=s.rows[ri];var stt='';
         if(c.s>=0){var on=String(r[c.s]).trim()==='ساري';stt='<span class="st '+(on?'on':'off')+'">'+esc(r[c.s])+'</span>';}

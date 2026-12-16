@@ -71,6 +71,33 @@ details[open] summary:after{content:"▴"}
 .item div span{color:var(--muted);font-weight:800;flex:none}.item div b{font-weight:800;text-align:left}
 .empty{color:#999;font-weight:700;font-size:13px;padding:6px 2px 0}
 .hide{display:none}
+
+.tiles{display:grid;gap:10px;margin-top:12px}
+.tile{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit;text-align:right;cursor:pointer;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;top:0;bottom:0;right:0;width:6px;background:var(--ac,#0A1A52)}
+.tile .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--acb,#EEF1FA);color:var(--ac,#0A1A52);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.tile .tt{flex:1;min-width:0}
+.tile .tt b{display:block;font-size:17px;font-weight:900;color:var(--navy)}
+.tile .tt small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.tile .cn{flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:var(--navy);color:var(--gold2);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tile .ar{flex:none;color:var(--gold);font-size:22px;font-weight:900;margin-right:2px}
+.tile.zero .cn{background:#E7E3D8;color:#8b8370}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{flex:none;display:flex;align-items:center;gap:6px;background:var(--navy);color:var(--gold2);border:0;border-radius:12px;padding:8px 14px;font:900 14px Cairo,Tahoma,sans-serif;cursor:pointer}
+.bar .bt{flex:1;min-width:0}
+.bar .bt b{display:block;font-size:18px;font-weight:900;color:var(--navy);line-height:1.3}
+.bar .bt small{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
+.list{display:grid;gap:9px}
+.it{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;text-align:right;cursor:pointer}
+.it .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acb,#EEF1FA);color:var(--ac,#0A1A52);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+.it .tx{flex:1;min-width:0}
+.it .tx b{display:block;font-size:14.5px;font-weight:900;color:var(--navy);line-height:1.4}
+.it .tx small{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-top:3px;direction:rtl}
+.it .ar{flex:none;color:var(--gold);font-size:20px;font-weight:900}
+.st{display:inline-block;font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:10px;margin-inline-start:6px}
+.st.on{background:#FFE3C4;color:#9A3D00}.st.off{background:#E7E3D8;color:#7a7364}
+.empty2{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:#9a9284;font-weight:800}
+.dt .grid{margin-top:0}
 .foot{text-align:center;font-size:11px;color:#9a9a9a;margin-top:16px}
 </style>
 </head>
@@ -103,8 +130,8 @@ details[open] summary:after{content:"▴"}
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
    </div>
-   <div id="grid"></div>
-   <div id="secs"></div>
+   <div id="main"><div id="grid"></div><div id="secs"></div></div>
+   <div id="sub" class="hide"></div>
    <div class="foot">البيانات بتتقفل لوحدها بعد 3 دقايق</div>
   </div>
  </div>
@@ -155,17 +182,56 @@ function show_(r){
     var on=false,med=false;lw.rows.forEach(function(r){if(iS<0||String(r[iS]).trim()==='ساري'){on=true;if(iT>=0&&/السلاح/.test(String(r[iT])))med=true;}});
     if(on){rb.textContent=med?'ممنوع طبي':'عمل خفيف';rb.className='rib '+(med?'md':'lt');}
   })();
-  var h='';(p.sections||[]).forEach(function(s){
-    h+='<details><summary><span>'+esc(s.title)+'</span><span class="c">'+s.rows.length+'</span></summary><div class="sec">';
-    if(!s.rows.length)h+='<div class="empty">مفيش بيانات مسجلة</div>';
-    s.rows.forEach(function(row){h+='<div class="item">';s.head.forEach(function(k,i){if(String(k).trim())h+='<div><span>'+esc(k)+'</span><b>'+esc(row[i])+'</b></div>';});h+='</div>';});
-    h+='</div></details>';});
-  $('secs').innerHTML=h;
+  P=p;renderTiles_();
+  try{history.replaceState({v:'main'},'');}catch(e){}
+  showMain_();
   $('login').classList.add('hide');$('view').classList.remove('hide');window.scrollTo(0,0);
   clearTimeout(timer);timer=setTimeout(lock_,3*60*1000);
 }
+
+var P=null;
+var AC={'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
+function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
+function cols_(s){var di=-1,pi=-1,si=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;});return {d:di,p:pi,s:si};}
+function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
+function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return pd_(s.rows[b][c.d])-pd_(s.rows[a][c.d]);});}
+function renderTiles_(){
+  var h='<div class="tiles">';
+  (P.sections||[]).forEach(function(s,i){var a=ac_(s.title),n=s.rows.length;
+    var sub=n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][cols_(s).d]||'—')):'مفيش بيانات مسجلة';
+    h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'sec\','+i+')"><span class="ic">'+a[2]+'</span><span class="tt"><b>'+esc(s.title)+'</b><small>'+sub+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';});
+  $('secs').innerHTML=h+'</div>';
+}
+function go_(v,i,j){var st={v:v,i:i,j:j};try{history.pushState(st,'');}catch(e){}render_(st);}
+function back_(){try{history.back();}catch(e){render_({v:'main'});}}
+window.addEventListener('popstate',function(e){if(!P)return;render_(e.state||{v:'main'});});
+function showMain_(){$('sub').classList.add('hide');$('sub').innerHTML='';$('main').classList.remove('hide');}
+function render_(st){
+  if(!P)return;
+  if(!st||st.v==='main'){showMain_();window.scrollTo(0,0);return;}
+  var s=P.sections[st.i];if(!s){showMain_();return;}
+  var a=ac_(s.title),c=cols_(s),h='';
+  if(st.v==='sec'){
+    h+='<div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b>'+esc(s.title)+' ('+s.rows.length+')</b><small>'+esc(P.name)+'</small></div></div>';
+    if(!s.rows.length)h+='<div class="empty2">مفيش بيانات مسجلة</div>';
+    else{h+='<div class="list">';var ord=order_(s);
+      ord.forEach(function(ri,k){var r=s.rows[ri];var stt='';
+        if(c.s>=0){var on=String(r[c.s]).trim()==='ساري';stt='<span class="st '+(on?'on':'off')+'">'+esc(r[c.s])+'</span>';}
+        h+='<button class="it" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'item\','+st.i+','+ri+')"><span class="no">'+(ord.length-k)+'</span><span class="tx"><b>'+esc(c.p>=0?r[c.p]:'')+'</b><small>'+(c.d>=0?esc(r[c.d]):'')+stt+'</small></span><span class="ar">‹</span></button>';});
+      h+='</div>';}
+  }else{
+    var r=s.rows[st.j];if(!r){showMain_();return;}
+    var ord=order_(s),pos=ord.length-ord.indexOf(st.j);
+    h+='<div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b>'+esc(s.title)+' — '+pos+' من '+ord.length+'</b><small>'+esc(P.name)+'</small></div></div><div class="dt"><div class="grid">';
+    s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;var v=r[i],num=/تاريخ|رقم|عدد/.test(k),wide=!num||String(v||'').length>22;
+      h+='<div class="f'+(wide?' wide':'')+'"><span>'+esc(k)+'</span><b'+(num?' class="num"':'')+'>'+esc(v)+'</b></div>';});
+    h+='</div></div>';
+  }
+  $('sub').innerHTML=h;$('main').classList.add('hide');$('sub').classList.remove('hide');try{$('sub').scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}
+  clearTimeout(timer);timer=setTimeout(lock_,3*60*1000);
+}
 function lock_(){
-  clearTimeout(timer);$('ph').removeAttribute('src');$('grid').innerHTML='';$('secs').innerHTML='';$('nm').textContent='';
+  clearTimeout(timer);$('ph').removeAttribute('src');$('grid').innerHTML='';$('secs').innerHTML='';$('sub').innerHTML='';P=null;showMain_();$('nm').textContent='';
   $('view').classList.add('hide');$('login').classList.remove('hide');boxes[0].focus();
 }
 boxes[0].focus();

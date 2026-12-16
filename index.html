@@ -31,7 +31,7 @@ label{display:block;text-align:center;font-weight:800;margin:12px 0 10px;color:v
 .otp input{width:56px;height:64px;font:900 28px Cairo,Tahoma,sans-serif;text-align:center;border:2px solid var(--line);border-radius:12px;background:#FBF9F3;color:var(--navy);outline:none;-webkit-text-security:disc}
 .otp input:focus{border-color:var(--navy);background:#fff}
 .alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--navy2);font:800 13px Cairo,Tahoma,sans-serif;text-decoration:underline}
-#code6{display:none;width:100%;margin-top:10px;font:900 22px Cairo,Tahoma,sans-serif;letter-spacing:4px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;direction:ltr}
+#code6{-webkit-text-security:disc;text-security:disc;display:none;width:100%;margin-top:10px;font:900 22px Cairo,Tahoma,sans-serif;letter-spacing:4px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;direction:ltr}
 .btn{display:block;width:100%;margin-top:14px;font:900 17px Cairo,Tahoma,sans-serif;color:var(--gold2);background:var(--navy);border:0;border-radius:12px;padding:12px}
 .btn:disabled{opacity:.55}
 .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
@@ -128,7 +128,7 @@ details[open] summary:after{content:"▴"}
    <div class="center" id="hdr1">ملف رقم <span class="badge" id="sn"></span></div><div class="center hide" id="hdr2" style="font-size:18px;font-weight:900;color:var(--navy)">البحث في سجلات الأفراد</div>
    <label>أدخل كلمة السر</label>
    <div class="otp" id="otp"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"></div>
-   <input id="code6" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="الكود (6 أرقام)">
+   <input id="code6" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="الكود (6 أرقام)">
    <button class="alt" id="toggle">لديّ كود (6 أرقام)</button>
    <button class="btn" id="go">فتح البيانات</button>
    <div class="spin" id="spin"></div>

@@ -39,6 +39,12 @@ label{display:block;text-align:center;font-weight:800;margin:12px 0 10px;color:v
 .spin{display:none;width:26px;height:26px;margin:12px auto 0;border:3px solid var(--line);border-top-color:var(--navy);border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 .hero{text-align:center;padding-top:20px}
+.hero{position:relative;overflow:hidden}
+.rib{position:absolute;top:26px;left:-52px;width:200px;transform:rotate(-45deg);text-align:center;font-weight:900;font-size:14px;line-height:1;padding:8px 0;color:#fff;letter-spacing:.3px;box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:3;border-top:1.5px solid rgba(255,255,255,.55);border-bottom:1.5px solid rgba(255,255,255,.55)}
+.rib.lt{background:linear-gradient(90deg,#E8711A,#F59A3A,#E8711A)}
+.rib.md{background:linear-gradient(90deg,#B3121A,#E0262E,#B3121A)}
+.hide{display:none!important}
+
 .phbox{position:relative;width:138px;margin:0 auto 12px}
 .photo{width:138px;height:176px;border-radius:16px;padding:3px;background:linear-gradient(135deg,#8C6A1C,#E9CF7A 30%,#FFF3C4 45%,#C9A646 65%,#E9CF7A)}
 .photo img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block;background:#eee}
@@ -92,7 +98,7 @@ details[open] summary:after{content:"▴"}
   </div>
 
   <div id="view" class="hide">
-   <div class="card hero">
+   <div class="card hero"><div class="rib hide" id="rib"></div>
     <div class="phbox"><div class="photo" id="phw"><img id="ph" alt=""></div><div class="noph" id="noph">الصورة هتتضاف قريب</div><span class="badge" id="sn2"></span></div>
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
@@ -142,6 +148,13 @@ function show_(r){
     g+='<div class="f'+(wide?' wide':'')+'"><span>'+esc(k)+'</span><b'+(num?' class="num"':'')+'>'+val+'</b></div>';});
   g+='</div>';
   $('grid').innerHTML=g;
+
+  (function(){var rb=$('rib');rb.className='rib hide';rb.textContent='';
+    var lw=null;(p.sections||[]).forEach(function(s){if(String(s.title).trim()==='العمل الخفيف')lw=s;});
+    if(!lw)return;var iS=-1,iT=-1;lw.head.forEach(function(k,i){k=String(k).trim();if(k==='الحالة')iS=i;if(k==='نوع العمل المسموح')iT=i;});
+    var on=false,med=false;lw.rows.forEach(function(r){if(iS<0||String(r[iS]).trim()==='ساري'){on=true;if(iT>=0&&/السلاح/.test(String(r[iT])))med=true;}});
+    if(on){rb.textContent=med?'ممنوع طبي':'عمل خفيف';rb.className='rib '+(med?'md':'lt');}
+  })();
   var h='';(p.sections||[]).forEach(function(s){
     h+='<details><summary><span>'+esc(s.title)+'</span><span class="c">'+s.rows.length+'</span></summary><div class="sec">';
     if(!s.rows.length)h+='<div class="empty">مفيش بيانات مسجلة</div>';

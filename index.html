@@ -92,7 +92,7 @@ details[open] summary:after{content:"▴"}
 .it{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;text-align:right;cursor:pointer}
 .it .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acb,#EEF1FA);color:var(--ac,#0A1A52);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
 .it .tx{flex:1;min-width:0}
-.it .tx b{display:block;font-size:14.5px;font-weight:900;color:var(--navy);line-height:1.4}
+.it .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:900;color:var(--navy);line-height:1.4}
 .it .tx small{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-top:3px;direction:rtl}
 .it .ar{flex:none;color:var(--gold);font-size:20px;font-weight:900}
 .st{display:inline-block;font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:10px;margin-inline-start:6px}
@@ -245,7 +245,7 @@ function openP_(id){
 var P=null;
 var AC={'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
-function cols_(s){var di=-1,pi=-1,si=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;});return {d:di,p:pi,s:si};}
+function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
 function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return pd_(s.rows[b][c.d])-pd_(s.rows[a][c.d]);});}
 function renderTiles_(){
@@ -270,7 +270,7 @@ function render_(st){
     else{h+='<div class="list">';var ord=order_(s);
       ord.forEach(function(ri,k){var r=s.rows[ri];var stt='';
         if(c.s>=0){var on=String(r[c.s]).trim()==='ساري';stt='<span class="st '+(on?'on':'off')+'">'+esc(r[c.s])+'</span>';}
-        h+='<button class="it" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'item\','+st.i+','+ri+')"><span class="no">'+(ord.length-k)+'</span><span class="tx"><b>'+esc(c.p>=0?r[c.p]:'')+'</b><small>'+(c.d>=0?esc(r[c.d]):'')+stt+'</small></span><span class="ar">‹</span></button>';});
+        h+='<button class="it" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'item\','+st.i+','+ri+')"><span class="no">'+(ord.length-k)+'</span><span class="tx"><b>'+esc(c.p>=0?(c.x?String(r[c.p]).split(' - ')[0]:r[c.p]):'')+'</b><small>'+(c.d>=0?esc(r[c.d]):'')+stt+'</small></span><span class="ar">‹</span></button>';});
       h+='</div>';}
   }else{
     var r=s.rows[st.j];if(!r){showMain_();return;}

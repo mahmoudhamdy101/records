@@ -43,6 +43,7 @@ label{display:block;text-align:center;font-weight:800;margin:12px 0 10px;color:v
 .rib{position:absolute;top:26px;left:-52px;width:200px;transform:rotate(-45deg);text-align:center;font-weight:900;font-size:14px;line-height:1;padding:8px 0;color:#fff;letter-spacing:.3px;box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:3;border-top:1.5px solid rgba(255,255,255,.55);border-bottom:1.5px solid rgba(255,255,255,.55)}
 .rib.lt{background:linear-gradient(90deg,#E8711A,#F59A3A,#E8711A)}
 .rib.md{background:linear-gradient(90deg,#B3121A,#E0262E,#B3121A)}
+.rib2{position:absolute;top:40px;right:-68px;width:260px;transform:rotate(45deg);text-align:center;font-weight:900;font-size:11.5px;line-height:1;padding:8px 0;color:#F1DC8E;background:linear-gradient(90deg,#111,#3A3A3A,#111);letter-spacing:.2px;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:3;border-top:1.5px solid #C9A646;border-bottom:1.5px solid #C9A646}
 .hide{display:none!important}
 
 .phbox{position:relative;width:138px;margin:0 auto 12px}
@@ -144,7 +145,7 @@ details[open] summary:after{content:"▴"}
 
   <div id="view" class="hide">
    <div class="tobar hide" id="tobar"><button class="back" onclick="toSearch_()">› العودة إلى البحث</button></div>
-   <div class="card hero"><div class="rib hide" id="rib"></div>
+   <div class="card hero"><div class="rib hide" id="rib"></div><div class="rib2 hide" id="rib2"></div>
     <div class="phbox"><div class="photo" id="phw"><img id="ph" alt=""></div><div class="noph" id="noph">ستُضاف الصورة قريبًا</div><span class="badge" id="sn2"></span></div>
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
@@ -200,6 +201,12 @@ function show_(r){
     if(!lw)return;var iS=-1,iT=-1;lw.head.forEach(function(k,i){k=String(k).trim();if(k==='الحالة')iS=i;if(k==='نوع العمل المسموح')iT=i;});
     var on=false,med=false;lw.rows.forEach(function(r){if(iS<0||String(r[iS]).trim()==='ساري'){on=true;if(iT>=0&&/السلاح/.test(String(r[iT])))med=true;}});
     if(on){rb.textContent=med?'ممنوع طبي':'عمل خفيف';rb.className='rib '+(med?'md':'lt');}
+  })();
+  (function(){var rb=$('rib2');rb.className='rib2 hide';rb.textContent='';var tx=[];
+    p.sections=(p.sections||[]).filter(function(s){if(String(s.title).trim()!=='الشارات')return true;
+      var iT=-1;s.head.forEach(function(k,i){if(String(k).trim()==='نص الشريط')iT=i;});
+      s.rows.forEach(function(r){var t=String(iT>=0?r[iT]:'').trim();if(t&&tx.indexOf(t)<0)tx.push(t);});return false;});
+    if(tx.length){rb.textContent=tx.join(' • ');rb.className='rib2';}
   })();
   P=p;renderTiles_();
   if(!SEARCH){try{history.replaceState({v:'main'},'');}catch(e){}}

@@ -215,13 +215,13 @@ details[open] summary:after{content:"▴"}
   <div id="imp" class="card hide">
    <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)" id="impT">استيراد البيانات</div>
    <div id="impA">
-    <label>1) ملف Excel (الصور جواه)</label>
+    <label>1) ملف Excel (الصور بداخله)</label>
     <button class="btn ghost" onclick="$('fx').click()" id="fxB">اختيار ملف Excel</button>
-    <label>2) صور جديدة أو صور ZIP — اختياري</label>
+    <label>2) صور جديدة أو ملف صور ZIP — اختياري</label>
     <button class="btn ghost" onclick="$('fp').click()" id="fpB">اختيار الصور</button>
    </div>
    <div id="impV" class="hide">
-    <label>ملف التحديث اللي وصلك من المدير</label>
+    <label>ملف التحديث المرسل من المدير</label>
     <button class="btn ghost" onclick="$('fr').click()" id="frB">اختيار ملف التحديث</button>
    </div>
    <div id="impP">
@@ -269,7 +269,8 @@ details[open] summary:after{content:"▴"}
   <div id="addf" class="card hide">
    <div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b id="addT"></b><small id="addS"></small></div></div>
    <div id="addB"></div>
-   <button class="btn" onclick="addSave_()">حفظ</button>
+   <button class="btn" onclick="formSave_()">حفظ</button>
+   <button class="delb hide" id="formDel" onclick="formDel_()"></button>
    <div class="msg" id="msg5"></div>
   </div>
 
@@ -280,7 +281,7 @@ details[open] summary:after{content:"▴"}
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
    </div>
-   <div class="acts sv2"><button class="tl" onclick="printP_('pdf')"><span>⇩</span>حفظ PDF</button><button class="tl" onclick="printP_('img')"><span>▦</span>حفظ صورة</button><div class="msg" id="pmsg" style="flex-basis:100%;margin-top:6px"></div></div>
+   <div class="acts sv2"><button class="tl adm2" onclick="editP_()"><span>✎</span>تعديل البيانات</button><button class="tl" onclick="printP_('pdf')"><span>⇩</span>حفظ PDF</button><button class="tl" onclick="printP_('img')"><span>▦</span>حفظ صورة</button><div class="msg" id="pmsg" style="flex-basis:100%;margin-top:6px"></div></div>
    <div id="main"><div id="grid"></div><div id="secs"></div></div>
    <div id="sub" class="hide"></div>
    <div class="foot">تُغلق البيانات تلقائيًا بعد 3 دقائق</div>
@@ -291,8 +292,10 @@ details[open] summary:after{content:"▴"}
    <div class="bar"><button class="back" onclick="menuClose_()">› رجوع</button><div class="bt"><b>القائمة</b><small id="minfo"></small></div></div>
    <div class="mlist">
     <button class="mi" onclick="menuClose_();scan_()">▣ مسح كارت بالكاميرا</button>
+    <button class="mi adm" onclick="newP_()">＋ إضافة فرد جديد</button>
+    <button class="mi adm" onclick="newSec_()">＋ إضافة قسم جديد (مثل: الغياب)</button>
     <button class="mi adm" onclick="impStart_('admin',true)">⇪ استيراد ملف Excel جديد</button>
-    <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel (والصور جواه) للكمبيوتر</button>
+    <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel (والصور بداخله) إلى الكمبيوتر</button>
     <button class="mi adm" onclick="sendUpd_()">⇧ إرسال ملف تحديث (للمستخدمين أو نسخة احتياطية)</button>
     <button class="mi" onclick="impStart_('viewer',true)">⇩ فتح ملف تحديث جديد</button>
     <button class="mi adm" onclick="chPw_()">⚿ تغيير كلمة السر</button>
@@ -303,7 +306,7 @@ details[open] summary:after{content:"▴"}
   </div>
 
   <div id="chpw" class="card hide">
-   <div class="bar"><button class="back" onclick="chPwClose_()">› رجوع</button><div class="bt"><b>تغيير كلمة السر</b><small>بعد التغيير ابعت ملف تحديث جديد للمستخدمين</small></div></div>
+   <div class="bar"><button class="back" onclick="chPwClose_()">› رجوع</button><div class="bt"><b>تغيير كلمة السر</b><small>بعد التغيير أرسل ملف تحديث جديد للمستخدمين</small></div></div>
    <input class="sbox pw" id="np1" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة">
    <input class="sbox pw" id="np2" type="password" autocomplete="new-password" placeholder="أعد كتابتها" style="margin-top:8px">
    <button class="btn" onclick="chPwSave_()">حفظ كلمة السر</button>
@@ -362,7 +365,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='9';
+var VER='10';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -452,7 +455,7 @@ function person_(id){
   return {ok:true,p:{serial:ser_(r[0]),name:r[1],rank:r[2],fields:fields,sections:sections,photo:(DATA.photos||{})[id]||''}};
 }
 function showP_(p){
-  show('view');$('pmsg').textContent='';
+  show('view');$('pmsg').textContent='';[].forEach.call(document.querySelectorAll('.adm2'),function(x){x.classList.toggle('hide',!isAdm_());});
   $('nm').textContent=p.name;$('rk').textContent=p.rank;$('sn2').textContent=p.serial;
   if(p.photo){$('ph').src=p.photo;$('phw').style.display='';$('noph').style.display='none';}else{$('ph').removeAttribute('src');$('phw').style.display='none';$('noph').style.display='flex';}
   var ORDER=['رقم الشرطة','الجهة والعمل المسند','تاريخ الميلاد','السن','تاريخ التعيين','مدة الخدمة','الرقم القومي','رقم التليفون','العنوان'];
@@ -477,7 +480,7 @@ function showP_(p){
   })();
   P=p;renderTiles_();showMain_();bump_();
 }
-var AC={'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
+var AC={'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
 function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
@@ -495,7 +498,7 @@ window.addEventListener('popstate',function(e){var st=e.state||{v:'main'};
   if(!DATA)return;
   if(st.v==='search'){showMain_();showSearch_();return;}
   if(st.v==='lst'){openList_(st.k,true);return;}
-  if(st.v==='add'){if(P)addOpen_(st.i,true);return;}
+  if(st.v==='add'){if(FORM)show('addf');return;}
   if(!P){showSearch_();return;}show('view');render_(st);});
 function showMain_(){$('sub').classList.add('hide');$('sub').innerHTML='';$('main').classList.remove('hide');}
 function render_(st){
@@ -520,7 +523,7 @@ function render_(st){
       h+='<div class="f'+(wide?' wide':'')+'"><span>'+esc(k)+'</span><b'+(num?' class="num"':'')+'>'+esc(v)+'</b></div>';});
     var nd=days_(r);if(nd)h+='<div class="f"><span>عدد أيام الإجازة</span><b class="num">'+nd+' يوم</b></div>';
     h+='</div></div>';
-    if(isAdm_())h+='<button class="delb" onclick="delRow_('+st.i+','+st.j+')">✕ حذف هذا التسجيل</button>';
+    if(isAdm_())h+='<div class="sv2" style="margin-top:12px"><button class="tl" onclick="editRow_('+st.i+','+st.j+')"><span>✎</span>تعديل هذا التسجيل</button></div><button class="delb" onclick="delRow_('+st.i+','+st.j+')">✕ حذف هذا التسجيل</button>';
   }
   $('sub').innerHTML=h;$('main').classList.add('hide');$('sub').classList.remove('hide');try{$('sub').scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}
   bump_();
@@ -552,8 +555,8 @@ function scanClose_(){clearInterval(scanLoop);scanLoop=null;if(stream){stream.ge
 function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';
   var adm=META&&META.role==='admin';[].forEach.call(document.querySelectorAll('.mi.adm'),function(b){b.classList.toggle('hide',!adm);});
   var ls=+localStorage.getItem('rv2_lastsend')||0,old=adm&&(Date.now()-ls>7*864e5);
-  $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (فيه تحديث جديد — اقفل البرنامج وافتحه)':'');
-  if(old)$('msg3').textContent='تذكير: عدّى أكتر من أسبوع من غير نسخة احتياطية. دوس «إرسال ملف تحديث» وابعته لنفسك.';}
+  $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
+  if(old)$('msg3').textContent='تذكير: مر أكثر من أسبوع دون نسخة احتياطية. اضغط «إرسال ملف تحديث» واحفظه لديك.';}
 function menuClose_(){showSearch_();}
 function sendUpd_(){
   kget_('box').then(function(box){
@@ -568,10 +571,10 @@ function sendUpd_(){
 function chPw_(){show('chpw');$('np1').value='';$('np2').value='';$('msg4').textContent='';}
 function chPwClose_(){menu_();}
 function chPwSave_(){var a=$('np1').value,b=$('np2').value;
-  if(a.length<6){$('msg4').textContent='كلمة السر لازم تكون 6 حروف أو أرقام على الأقل.';return;}
+  if(a.length<6){$('msg4').textContent='يجب أن تكون كلمة السر 6 حروف أو أرقام على الأقل.';return;}
   if(a!==b){$('msg4').textContent='كلمتا السر غير متطابقتين.';return;}
-  enc_(DATA,a).then(function(box){return kset_('box',box);}).then(function(){PASS=a;$('msg4').textContent='';menu_();$('msg3').textContent='تم تغيير كلمة السر. ابعت ملف تحديث جديد للمستخدمين وقولهم كلمة السر الجديدة.';});}
-function wipe_(){if(!confirm('سيتم حذف كل البيانات من هذا الجهاز نهائيًا. متأكد؟'))return;
+  enc_(DATA,a).then(function(box){return kset_('box',box);}).then(function(){PASS=a;$('msg4').textContent='';menu_();$('msg3').textContent='تم تغيير كلمة السر. أرسل ملف تحديث جديد للمستخدمين وأبلغهم بكلمة السر الجديدة.';});}
+function wipe_(){if(!confirm('سيتم حذف جميع البيانات من هذا الجهاز نهائيًا. هل أنت متأكد؟'))return;
   Promise.all([kdel_('box'),kdel_('meta')]).then(function(){META=null;lock_();});}
 
 /* ================= الاستيراد ================= */
@@ -585,7 +588,7 @@ function impStart_(mode,fromMenu){
   var needNew=mode==='admin'&&!fromMenu, needOld=mode==='viewer';
   $('impP').classList.toggle('hide',!(needNew||needOld));
   $('pw2').classList.toggle('hide',!needNew);
-  $('pwL').textContent=needNew?'اختر كلمة السر (6 حروف أو أرقام على الأقل)':'كلمة السر بتاعة ملف التحديث (نفس كلمة سر المدير)';
+  $('pwL').textContent=needNew?'اختر كلمة السر (6 حروف أو أرقام على الأقل)':'كلمة سر ملف التحديث (نفس كلمة سر المدير)';
   $('pw1').value='';$('pw2').value='';
   $('impGo').textContent=mode==='admin'?'حفظ البيانات':'فتح الملف وحفظه';
 }
@@ -598,16 +601,16 @@ $('fx').onchange=function(){var fs=[].slice.call(this.files);this.value='';if(!f
   .then(function(rs){var buf=null,nm='';rs.forEach(function(r){if(r.xl&&!buf){buf=r.xl;nm=r.name;}});
     var p=xl?xl.arrayBuffer().then(function(b){nm=xl.name;return b;}):Promise.resolve(buf);
     return p.then(function(b){if(!b)throw 'noxl';IMP.parsed=parseWb_(XLSX.read(b,{type:'array'}));$('fxB').textContent='✓ '+nm;
-      var emb=IMP.parsed.photos||{},ne=Object.keys(emb).length;if(ne){IMP.photos=emb;$('fpB').textContent='✓ '+ne+' صورة (جوه ملف Excel)';}
+      var emb=IMP.parsed.photos||{},ne=Object.keys(emb).length;if(ne){IMP.photos=emb;$('fpB').textContent='✓ '+ne+' صورة (داخل ملف Excel)';}
       var phs=zips.concat(imgs);if(!phs.length){review_();return;}
       $('fpB').textContent='جارٍ تجهيز الصور...';return readPhotos_(phs).then(function(ph){if(Object.keys(ph).length){if(IMP.photos)Object.keys(IMP.photos).forEach(function(k){if(!ph[k])ph[k]=IMP.photos[k];});IMP.photos=ph;$('fpB').textContent='✓ '+Object.keys(ph).length+' صورة';}else $('fpB').textContent='اختيار الصور';review_();});});})
-  .catch(function(e){$('fxB').textContent='اختيار ملف Excel';$('fpB').textContent='اختيار الصور';$('msg2').textContent=e==='noxl'?'مش لاقي ملف Excel جوه الملف ده.':'الملف ده مش ملف Excel أو ZIP صالح.';});};
+  .catch(function(e){$('fxB').textContent='اختيار ملف Excel';$('fpB').textContent='اختيار الصور';$('msg2').textContent=e==='noxl'?'لا يوجد ملف Excel داخل هذا الملف.':'هذا الملف ليس ملف Excel أو ZIP صالحًا.';});};
 $('fp').onchange=function(){var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;$('fpB').textContent='جارٍ تجهيز الصور...';
   readPhotos_(fs).then(function(ph){if(IMP.photos)Object.keys(IMP.photos).forEach(function(k){if(!ph[k])ph[k]=IMP.photos[k];});IMP.photos=ph;$('fpB').textContent='✓ '+Object.keys(ph).length+' صورة';review_();})
   .catch(function(){$('fpB').textContent='اختيار الصور';$('msg2').textContent='تعذر قراءة الصور.';});};
 $('fr').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
   f.text().then(function(t){var b=JSON.parse(t);if(b.app!=='records-v2')throw 0;IMP.box=b;$('frB').textContent='✓ '+f.name;})
-  .catch(function(){$('msg2').textContent='الملف ده مش ملف تحديث سجلات.';});};
+  .catch(function(){$('msg2').textContent='هذا الملف ليس ملف تحديث للسجلات.';});};
 
 function cellTxt_(c){
   if(!c||c.v==null||c.v==='')return '';
@@ -634,11 +637,11 @@ function parseWb_(wb){
     if(!main&&(t==='الأفراد'||(head[1]==='الاسم'&&head[2]==='الرتبة')))main={title:t,head:head,rows:body};
     else sheets.push({title:t,head:head,rows:body});
   });
-  if(!main)return {err:'مش لاقي ورقة «الأفراد» في الملف (أول خانة «المسلسل» وبعدها «الاسم» و«الرتبة»).'};
+  if(!main)return {err:'لم يتم العثور على ورقة «الأفراد» في الملف (أول خانة «المسلسل» ثم «الاسم» ثم «الرتبة»).'};
   var seen={},dup=[];main.rows.forEach(function(r){if(seen[r[0]])dup.push(r[0]);seen[r[0]]=1;});
   if(dup.length)warn.push('مسلسل مكرر في ورقة الأفراد: '+dup.slice(0,10).join('، ')+(dup.length>10?' ...':''));
   sheets.forEach(function(s){var miss=[];s.rows.forEach(function(r){if(!seen[r[0]]&&miss.indexOf(r[0])<0)miss.push(r[0]);});
-    if(miss.length)warn.push('في ورقة «'+s.title+'» أرقام مش موجودة في الأفراد: '+miss.slice(0,10).join('، ')+(miss.length>10?' ...':''));});
+    if(miss.length)warn.push('في ورقة «'+s.title+'» أرقام غير موجودة في الأفراد: '+miss.slice(0,10).join('، ')+(miss.length>10?' ...':''));});
   validate_(main,warn);
   return {main:main,sheets:sheets,warn:warn,seen:seen,photos:photos};
 }
@@ -666,17 +669,17 @@ function review_(){
   var ph=IMP.photos?Object.keys(IMP.photos).length:(IMP.fromMenu&&DATA&&DATA.photos?Object.keys(DATA.photos).length:0);
   h+='<div class="rr"><span>الصور'+(!IMP.photos&&IMP.fromMenu?' (الحالية)':'')+'</span><b>'+ph+'</b></div>';
   var W=p.warn.slice();
-  if(IMP.photos){var nf=Object.keys(IMP.photos).filter(function(k){return !p.seen[k];});if(nf.length)W.push('صور لأرقام مش موجودة في الأفراد: '+nf.slice(0,10).join('، '));}
+  if(IMP.photos){var nf=Object.keys(IMP.photos).filter(function(k){return !p.seen[k];});if(nf.length)W.push('صور لأرقام غير موجودة في الأفراد: '+nf.slice(0,10).join('، '));}
   var pd=(IMP.fromMenu&&DATA&&DATA.pend)?DATA.pend:null;
-  if(pd&&(pd.add.length||pd.del.length))h+='<div class="rr" style="background:#EEF6EA"><span>تعديلات من الموبايل هتتضاف للملف الجديد</span><b>'+pd.add.length+' إضافة · '+pd.del.length+' حذف</b></div>';
-  if(W.length)h+='<div class="rr" style="background:#FCE8E8"><span>ملاحظات على الملف (راجعها، الحفظ مسموح)</span><b>'+W.length+'</b></div><div class="warnbox">'+W.map(function(w){return '<div class="bad" style="margin-bottom:5px">⚠ '+esc(w)+'</div>';}).join('')+'</div>';
+  if(pd&&((pd.add||[]).length||(pd.del||[]).length||(pd.edit||[]).length))h+='<div class="rr" style="background:#EEF6EA"><span>تعديلات من التطبيق ستُطبَّق على الملف الجديد</span><b>'+(pd.add||[]).length+' إضافة · '+(pd.edit||[]).length+' تعديل · '+(pd.del||[]).length+' حذف</b></div>';
+  if(W.length)h+='<div class="rr" style="background:#FCE8E8"><span>ملاحظات على الملف (راجعها، ويمكنك الحفظ)</span><b>'+W.length+'</b></div><div class="warnbox">'+W.map(function(w){return '<div class="bad" style="margin-bottom:5px">⚠ '+esc(w)+'</div>';}).join('')+'</div>';
   $('rev').innerHTML=h;$('rev').classList.remove('hide');
 }
 function impSave_(){
   $('msg2').textContent='';
   if(IMP.mode==='viewer'){
-    if(!IMP.box){$('msg2').textContent='اختار ملف التحديث الأول.';return;}
-    var pw=$('pw1').value;if(!pw){$('msg2').textContent='اكتب كلمة السر.';return;}
+    if(!IMP.box){$('msg2').textContent='اختر ملف التحديث أولًا.';return;}
+    var pw=$('pw1').value;if(!pw){$('msg2').textContent='أدخل كلمة السر.';return;}
     $('spin2').style.display='block';
     dec_(IMP.box,pw).then(function(d){var role=(META&&META.role==='admin')?'admin':'viewer';
       return kset_('box',IMP.box).then(function(){META={role:role,at:Date.now()};return kset_('meta',META);}).then(function(){DATA=d;PASS=pw;});})
@@ -684,20 +687,20 @@ function impSave_(){
     .catch(function(){$('spin2').style.display='none';$('msg2').textContent='كلمة السر غير صحيحة أو الملف تالف.';});
     return;
   }
-  var p=IMP.parsed;if(!p){$('msg2').textContent='اختار ملف Excel الأول.';return;}
+  var p=IMP.parsed;if(!p){$('msg2').textContent='اختر ملف Excel أولًا.';return;}
   if(p.err){$('msg2').textContent=p.err;return;}
   var pw=PASS;
   if(!IMP.fromMenu||!pw){pw=$('pw1').value;
-    if(pw.length<6){$('msg2').textContent='كلمة السر لازم تكون 6 حروف أو أرقام على الأقل.';return;}
+    if(pw.length<6){$('msg2').textContent='يجب أن تكون كلمة السر 6 حروف أو أرقام على الأقل.';return;}
     if(pw!==$('pw2').value){$('msg2').textContent='كلمتا السر غير متطابقتين.';return;}}
   var photos=IMP.photos||(DATA&&DATA.photos)||{};
   if(IMP.photos&&DATA&&DATA.photos)Object.keys(DATA.photos).forEach(function(k){if(!photos[k])photos[k]=DATA.photos[k];});
   var d=new Date(),built=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
   var obj={main:p.main,sheets:p.sheets,photos:photos,built:built,pend:{add:[],del:[]}};
-  if(IMP.fromMenu&&DATA&&DATA.pend)mergePend_(obj,DATA.pend);
+  if(IMP.fromMenu&&DATA&&DATA.pend){mergePend_(obj,DATA.pend);(obj.pend.ph||[]).forEach(function(k){if(DATA.photos&&DATA.photos[k])obj.photos[k]=DATA.photos[k];});}
   $('spin2').style.display='block';$('impGo').disabled=true;
   enc_(obj,pw).then(function(box){return kset_('box',box);}).then(function(){META={role:'admin',at:Date.now()};return kset_('meta',META);})
-  .then(function(){$('spin2').style.display='none';$('impGo').disabled=false;DATA=obj;PASS=pw;VIEWID=IMP.fromMenu?'':PID;afterUnlock_();if(IMP.fromMenu){menu_();$('msg3').textContent='تم استيراد البيانات. ابعت ملف تحديث للمستخدمين.';}})
+  .then(function(){$('spin2').style.display='none';$('impGo').disabled=false;DATA=obj;PASS=pw;VIEWID=IMP.fromMenu?'':PID;afterUnlock_();if(IMP.fromMenu){menu_();$('msg3').textContent='تم استيراد البيانات. أرسل ملف تحديث للمستخدمين.';}})
   .catch(function(){$('spin2').style.display='none';$('impGo').disabled=false;$('msg2').textContent='حدثت مشكلة أثناء الحفظ، حاول مرة أخرى.';});
 }
 
@@ -722,20 +725,20 @@ function validate_(main,warn){
   var GOV='01 02 03 04 11 12 13 14 15 16 17 18 19 21 22 23 24 25 26 27 28 29 31 32 33 34 35 88'.split(' ');
   var pol={};
   main.rows.forEach(function(r){var id=r[0],nm=r[1]||'';var tag='مسلسل '+id+' ('+nm+'): ';
-    if(!String(r[1]||'').trim())warn.push(tag+'الاسم فاضي');
+    if(!String(r[1]||'').trim())warn.push(tag+'الاسم غير مكتوب');
     var b=iB>=0?String(r[iB]||'').trim():'',bd=b?pdmy_(b):null;
-    if(iB>=0&&!b)warn.push(tag+'تاريخ الميلاد فاضي');else if(b&&!bd)warn.push(tag+'تاريخ الميلاد مكتوب بشكل غير مفهوم ('+b+')');
+    if(iB>=0&&!b)warn.push(tag+'تاريخ الميلاد غير مكتوب');else if(b&&!bd)warn.push(tag+'تاريخ الميلاد مكتوب بشكل غير مفهوم ('+b+')');
     if(iA>=0){var a=String(r[iA]||'').trim(),ad=a?pdmy_(a):null;if(a&&!ad)warn.push(tag+'تاريخ التعيين مكتوب بشكل غير مفهوم ('+a+')');
-      if(bd&&ad){var age=ad.getFullYear()-bd.getFullYear();if(age<17||age>40)warn.push(tag+'سنه وقت التعيين '+age+' سنة (راجع التواريخ)');}}
+      if(bd&&ad){var age=ad.getFullYear()-bd.getFullYear();if(age<17||age>40)warn.push(tag+'سنه عند التعيين '+age+' سنة (راجع التواريخ)');}}
     if(iP>=0){var pn=String(r[iP]||'').trim();if(pn){if(pol[pn])warn.push(tag+'رقم الشرطة '+pn+' مكرر مع مسلسل '+pol[pn]);else pol[pn]=id;}}
     if(iN<0)return;var n=String(r[iN]||'').replace(/\s/g,'');
-    if(!n){warn.push(tag+'الرقم القومي فاضي');return;}
-    if(!/^\d{14}$/.test(n)){warn.push(tag+'الرقم القومي '+n.replace(/\D/g,'').length+' رقم بدل 14');return;}
-    var c={'2':1900,'3':2000}[n[0]];if(!c){warn.push(tag+'أول رقم في الرقم القومي لازم يكون 2 أو 3');return;}
+    if(!n){warn.push(tag+'الرقم القومي غير مكتوب');return;}
+    if(!/^\d{14}$/.test(n)){warn.push(tag+'الرقم القومي '+n.replace(/\D/g,'').length+' رقمًا بدلًا من 14');return;}
+    var c={'2':1900,'3':2000}[n[0]];if(!c){warn.push(tag+'أول رقم في الرقم القومي يجب أن يكون 2 أو 3');return;}
     var y=c+(+n.substr(1,2)),mo=+n.substr(3,2),d=+n.substr(5,2),nd=new Date(y,mo-1,d);
-    if(nd.getMonth()!==mo-1||nd.getDate()!==d){warn.push(tag+'الرقم القومي جواه تاريخ مش حقيقي');return;}
-    if(GOV.indexOf(n.substr(7,2))<0)warn.push(tag+'كود المحافظة في الرقم القومي ('+n.substr(7,2)+') مش معروف');
-    if(bd&&+bd!==+nd)warn.push(tag+'تاريخ الميلاد '+fmt_(bd)+' والرقم القومي بيقول '+fmt_(nd));
+    if(nd.getMonth()!==mo-1||nd.getDate()!==d){warn.push(tag+'الرقم القومي يحتوي على تاريخ غير صحيح');return;}
+    if(GOV.indexOf(n.substr(7,2))<0)warn.push(tag+'كود المحافظة في الرقم القومي ('+n.substr(7,2)+') غير معروف');
+    if(bd&&+bd!==+nd)warn.push(tag+'تاريخ الميلاد '+fmt_(bd)+' بينما الرقم القومي يشير إلى '+fmt_(nd));
   });
 }
 
@@ -766,14 +769,14 @@ function buildLists_(){
   if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(pm[ser_(r[0])])add('badge',r[0],iX>=0?r[iX]:'');});}
   var iBd=DATA.main.head.indexOf('تاريخ الميلاد');
   if(iBd>=0)DATA.main.rows.forEach(function(r){var b=pdmy_(r[iBd]);if(!b)return;var s60=new Date(b.getFullYear()+60,b.getMonth(),b.getDate());
-    var dd=(s60-T)/864e5;if(dd<=365)add('ret',r[0],(dd<0?'وصل 60 سنة في ':'يوصل 60 سنة في ')+fmt_(s60));});
+    var dd=(s60-T)/864e5;if(dd<=365)add('ret',r[0],(dd<0?'بلغ 60 سنة في ':'يبلغ 60 سنة في ')+fmt_(s60));});
   LISTS=L;return L;
 }
 var DEF=[
  ['sum','lw','عمل خفيف ساري','#E8711A'],['sum','med','ممنوع طبي (السلاح)','#B3121A'],['sum','sick','في إجازة مرضية الآن','#1F5FBF'],
  ['sum','penM','جزاءات السنة الحالية','#7A1020'],['sum','badge','تحت الملاحظة السرية','#222'],
- ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A'],['alr','noBack','إجازة مرضية من غير تاريخ عودة','#1F5FBF'],
- ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A'],['alr','ret','وصل أو قرب يوصل 60 سنة','#5B3FA0']];
+ ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF'],
+ ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
   a+='<div class="dt2" style="--ac:#0A1A52;cursor:default"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div>';
@@ -824,7 +827,7 @@ function fname_(t){return String(t).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,
 function printList_(kind){var d=DEF.filter(function(x){return x[1]===CUR_LIST;})[0],it=LISTS[CUR_LIST]||[],pm=pmap_();
   var h=prHead_()+'<div class="pr-t">'+esc(d?d[2]:'')+' — '+it.length+'</div><table class="pr"><tr><th>م</th><th>المسلسل</th><th>الاسم</th><th>الرتبة</th><th>التفاصيل</th></tr>';
   it.forEach(function(x,i){var r=pm[x.id]||[];h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.id)+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(x.det)+'</td></tr>';});
-  h+='</table><div class="pr-f">بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h,kind,fname_((d?d[2]:'لستة')+'_'+fmt_(new Date()).replace(/\//g,'-')),'msg6');}
+  h+='</table><div class="pr-f">بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h,kind,fname_((d?d[2]:'قائمة')+'_'+fmt_(new Date()).replace(/\//g,'-')),'msg6');}
 function printP_(kind){if(!P)return;var p=P;
   var h=prHead_()+'<div class="pr-t">صحيفة بيانات فرد</div><div class="pr-p">'+(p.photo?'<img src="'+p.photo+'">':'')+'<div><div class="n">'+esc(p.name)+'</div><div class="r">'+esc(p.rank)+' — المسلسل '+esc(p.serial)+'</div>'+($('rib').textContent?'<div class="r">'+esc($('rib').textContent)+'</div>':'')+($('rib2').textContent?'<div class="r">'+esc($('rib2').textContent)+'</div>':'')+'</div></div>';
   h+='<table class="pr">';(p.fields||[]).forEach(function(f){h+='<tr><td class="k">'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>';});h+='</table>';
@@ -849,53 +852,123 @@ function exportXl_(){
       var p=pm[ser_(y[0])]||[];if(s.head[1]===''&&y.length>1)y[1]=p[1]||'';if(s.head[2]===''&&y.length>2)y[2]=p[2]||'';
       var iS=s.head.indexOf('الحالة');if(iS>=0)y[iS]='(تلقائي)';return y;});addWs(s.title,s.head,rows);});
     var prow=[];Object.keys(DATA.photos||{}).sort(function(a,b){return a-b;}).forEach(function(k){var u=DATA.photos[k],i=u.indexOf(',');if(i<0)return;var d=u.substr(i+1),r=[k];for(var j=0;j<d.length;j+=32000)r.push(d.substr(j,32000));prow.push(r);});
-    var mx=prow.reduce(function(m,r){return Math.max(m,r.length);},2),ph=['المسلسل'];for(var j=1;j<mx;j++)ph.push('الصورة جزء '+j+' (متعدلش هنا)');
+    var mx=prow.reduce(function(m,r){return Math.max(m,r.length);},2),ph=['المسلسل'];for(var j=1;j<mx;j++)ph.push('الصورة جزء '+j+' (لا تعدّل هنا)');
     var wsP=XLSX.utils.aoa_to_sheet([ph].concat(prow));XLSX.utils.book_append_sheet(wb,wsP,'الصور');
     wb.Workbook.Sheets=wb.SheetNames.map(function(n){return {Hidden:n==='الصور'?1:0};});
     var out=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
     var d=new Date(),tag=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    if(DATA.pend){DATA.pend.ph=[];save_();}
     dl_(new File([out],'سجلات_الأفراد_'+tag+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    $('msg3').textContent='تم حفظ ملف Excel واحد في التنزيلات، والصور جواه. انقله للكمبيوتر بالكابل — الملف ده مش متشفر.';
+    $('msg3').textContent='تم حفظ ملف Excel في التنزيلات والصور بداخله. انقله إلى الكمبيوتر بالكابل — هذا الملف غير مشفر.';
   }catch(e){$('msg3').textContent='حدثت مشكلة أثناء التصدير.';}
 }
 function dl_(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);}
 
 /* ================= الإضافة والحذف من الموبايل ================= */
-var ADD={i:-1};
-function addOpen_(i,noPush){
-  if(!P||!isAdm_())return;var s=P.sections[i];if(!s)return;ADD={i:i};
-  $('addT').textContent='إضافة — '+s.title;$('addS').textContent=P.name+' · المسلسل '+P.serial;$('msg5').textContent='';
-  var h='';s.head.forEach(function(k,j){k=String(k).trim();if(!k||k==='الحالة')return;
-    var isD=/تاريخ/.test(k),long=/التشخيص|وصف|ملاحظ|الجزاء|نوع/.test(k);
-    h+='<div class="addrow"><label>'+esc(k)+'</label>'+(isD?'<input class="sbox" type="date" data-j="'+j+'" data-d="1">':(long?'<textarea class="sbox" data-j="'+j+'"></textarea>':'<input class="sbox" data-j="'+j+'">'))+'</div>';});
-  $('addB').innerHTML=h;show('addf');if(!noPush){try{history.pushState({v:'add',i:i},'');}catch(e){}}bump_();
+var FORM=null;
+function toISO_(v){var m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):'';}
+function formOpen_(cfg){
+  FORM=cfg;$('addT').textContent=cfg.title;$('addS').textContent=cfg.sub||'';$('msg5').textContent='';
+  var h='';cfg.fields.forEach(function(f,n){var isD=f.type==='date',long=f.type==='long',v=f.val==null?'':String(f.val);
+    h+='<div class="addrow"><label>'+esc(f.label)+'</label>'+(isD?'<input class="sbox" type="date" data-n="'+n+'" data-d="1" value="'+esc(toISO_(v)).replace(/—/,'')+'">'+(v&&!toISO_(v)?'<small class="shint">القيمة الحالية: '+esc(v)+'</small>':''):
+      (long?'<textarea class="sbox" data-n="'+n+'">'+(v?esc(v):'')+'</textarea>':'<input class="sbox" data-n="'+n+'" value="'+(v?esc(v).replace(/"/g,'&quot;'):'')+'"'+(f.num?' inputmode="numeric"':'')+'>'))+'</div>';});
+  if(cfg.photo)h+='<div class="addrow"><label>الصورة</label><input class="sbox" type="file" accept="image/*" id="fPh"><small class="shint">اختر صورة من المعرض أو التقط صورة بالكاميرا.</small></div>';
+  $('addB').innerHTML=h;
+  var d=$('formDel');d.classList.toggle('hide',!cfg.onDelete);d.textContent=cfg.delLabel||'✕ حذف';
+  show('addf');try{history.pushState({v:'add'},'');}catch(e){}bump_();
+}
+function formVals_(){var out=[];[].forEach.call($('addB').querySelectorAll('[data-n]'),function(el){var v=el.value.trim();
+  if(el.dataset.d){if(v){var m=v.split('-');v=m[2]+'/'+m[1]+'/'+m[0];}else{var f=FORM.fields[+el.dataset.n];if(f.val&&!toISO_(f.val))v=String(f.val);}}
+  out[+el.dataset.n]=v;});return out;}
+function formSave_(){if(!FORM)return;var vals=formVals_(),ph=$('fPh')&&$('fPh').files[0];
+  var go=function(u){Promise.resolve(FORM.onSave(vals,u)).catch(function(e){$('msg5').textContent=typeof e==='string'?e:'حدثت مشكلة أثناء الحفظ.';});};
+  if(ph){$('msg5').textContent='جارٍ تجهيز الصورة...';shrink_(ph).then(go);}else go('');}
+function formDel_(){if(FORM&&FORM.onDelete)FORM.onDelete();}
+function pend_(){DATA.pend=DATA.pend||{add:[],del:[],edit:[],ph:[],sheets:[]};['add','del','edit','ph','sheets'].forEach(function(k){DATA.pend[k]=DATA.pend[k]||[];});return DATA.pend;}
+function afterChange_(id,secIdx){return save_().then(function(){FORM=null;
+  if(id&&person_(id).ok){var r=person_(id);showP_(r.p);try{history.replaceState({v:'main'},'');}catch(e){}if(secIdx!=null)go_('sec',secIdx);}
+  else showSearch_();});}
+function srcRow_(s,j){return {src:DATA.sheets[s.si],k:s.ix[j]};}
+function addOpen_(i){
+  if(!P||!isAdm_())return;var s=P.sections[i];if(!s)return;var fields=[],map=[];
+  s.head.forEach(function(k,j){k=String(k).trim();if(!k||k==='الحالة')return;fields.push({label:k,type:/تاريخ/.test(k)?'date':(/التشخيص|وصف|ملاحظ|الجزاء|نوع/.test(k)?'long':'text')});map.push(j);});
+  var id=P.serial;
+  formOpen_({title:'إضافة — '+s.title,sub:P.name+' · المسلسل '+id,fields:fields,onSave:function(v){
+    var src=DATA.sheets[s.si],row=[];for(var j=0;j<src.head.length;j++)row.push('');row[0]=id;
+    if(!v.some(function(x){return x;}))throw 'أدخل البيانات أولًا.';
+    map.forEach(function(j,n){row[j+1]=v[n]||'';});if(src.head[1]==='')row[1]=P.name;if(src.head[2]==='')row[2]=P.rank;
+    src.rows.push(row);pend_().add.push({t:src.title,row:row.slice()});return afterChange_(id,i);}});
+}
+function editRow_(i,j){
+  var s=P.sections[i];if(!s||!isAdm_())return;var o=srcRow_(s,j),row=o.src.rows[o.k];if(!row)return;var fields=[],map=[];
+  s.head.forEach(function(k,c){k=String(k).trim();if(!k||k==='الحالة')return;fields.push({label:k,val:row[c+1],type:/تاريخ/.test(k)?'date':(/التشخيص|وصف|ملاحظ|الجزاء|نوع/.test(k)?'long':'text')});map.push(c);});
+  var id=P.serial;
+  formOpen_({title:'تعديل — '+s.title,sub:P.name+' · المسلسل '+id,fields:fields,onSave:function(v){
+    var before=row.slice(),after=row.slice();while(after.length<o.src.head.length)after.push('');map.forEach(function(c,n){after[c+1]=v[n]||'';});
+    o.src.rows[o.k]=after;pend_().edit.push({t:o.src.title,before:before,after:after.slice()});return afterChange_(id,i);}});
+}
+function personFields_(row){var M=DATA.main,f=[];M.head.forEach(function(k,c){if(c===0||!String(k).trim())return;
+  f.push({label:k,val:row?row[c]:'',type:/تاريخ/.test(k)?'date':(/العنوان/.test(k)?'long':'text'),num:/رقم/.test(k),c:c});});return f;}
+function editP_(){
+  if(!P||!isAdm_())return;var M=DATA.main,id=P.serial,k=-1;M.rows.forEach(function(r,n){if(ser_(r[0])===id)k=n;});if(k<0)return;
+  var row=M.rows[k],fields=personFields_(row);
+  formOpen_({title:'تعديل بيانات الفرد',sub:P.name+' · المسلسل '+id,fields:fields,photo:true,delLabel:'✕ حذف هذا الفرد وكل بياناته',
+   onSave:function(v,ph){var before=row.slice(),after=row.slice();while(after.length<M.head.length)after.push('');
+     fields.forEach(function(f,n){after[f.c]=v[n]||'';});if(!String(after[1]).trim())throw 'الاسم مطلوب.';
+     M.rows[k]=after;if(JSON.stringify(before)!==JSON.stringify(after))pend_().edit.push({t:M.title,before:before,after:after.slice()});
+     syncNames_(id,after);
+     if(ph){DATA.photos=DATA.photos||{};DATA.photos[id]=ph;if(pend_().ph.indexOf(id)<0)pend_().ph.push(id);}
+     return afterChange_(id);},
+   onDelete:function(){if(!confirm('سيتم حذف '+row[1]+' وكل تسجيلاته (الجزاءات والإجازات وغيرها) وصورته من التطبيق. هل أنت متأكد؟'))return;
+     var pd=pend_();M.rows.splice(k,1);pd.del.push({t:M.title,row:row.slice()});
+     DATA.sheets.forEach(function(sh){sh.rows=sh.rows.filter(function(r){if(ser_(r[0])!==id)return true;pd.del.push({t:sh.title,row:r.slice()});return false;});});
+     if(DATA.photos)delete DATA.photos[id];afterChange_(null);}});
+}
+function syncNames_(id,mrow){DATA.sheets.forEach(function(sh){sh.rows.forEach(function(r){if(ser_(r[0])!==id)return;if(sh.head[1]==='')r[1]=mrow[1];if(sh.head[2]==='')r[2]=mrow[2];});});}
+function newP_(){
+  if(!DATA||!isAdm_())return;var M=DATA.main,mx=0;M.rows.forEach(function(r){var n=+ser_(r[0]);if(n>mx)mx=n;});
+  var fields=[{label:'المسلسل',val:String(mx+1),type:'text',num:true}].concat(personFields_(null));
+  formOpen_({title:'إضافة فرد جديد',sub:'المسلسل المقترح '+(mx+1)+' — يمكنك تغييره',fields:fields,photo:true,onSave:function(v,ph){
+    var id=ser_(v[0]);if(!/^\d+$/.test(id))throw 'المسلسل يجب أن يكون رقمًا.';
+    if(M.rows.some(function(r){return ser_(r[0])===id;}))throw 'المسلسل '+id+' مستخدم بالفعل لفرد آخر.';
+    var row=[];for(var c=0;c<M.head.length;c++)row.push('');row[0]=id;fields.slice(1).forEach(function(f,n){row[f.c]=v[n+1]||'';});
+    if(!String(row[1]).trim())throw 'الاسم مطلوب.';
+    M.rows.push(row);pend_().add.push({t:M.title,row:row.slice()});
+    if(ph){DATA.photos=DATA.photos||{};DATA.photos[id]=ph;pend_().ph.push(id);}
+    return afterChange_(id);}});
+}
+function newSec_(){
+  if(!DATA||!isAdm_())return;
+  formOpen_({title:'إضافة قسم جديد',sub:'سيظهر القسم في صفحة كل فرد',fields:[{label:'اسم القسم (مثل: الغياب)',val:'الغياب'},{label:'أسماء الخانات، تفصل بينها فاصلة (،)',val:'من تاريخ، إلى تاريخ، عدد الأيام، ملاحظات',type:'long'}],
+   onSave:function(v){var t=String(v[0]||'').trim();if(!t)throw 'أدخل اسم القسم.';
+     if(t===DATA.main.title||DATA.sheets.some(function(x){return x.title===t;}))throw 'يوجد قسم بهذا الاسم بالفعل.';
+     var cols=String(v[1]||'').split(/[،,]/).map(function(x){return x.trim();}).filter(function(x){return x;});if(!cols.length)throw 'أدخل خانة واحدة على الأقل.';
+     var head=['المسلسل','',''].concat(cols);DATA.sheets.push({title:t,head:head,rows:[]});pend_().sheets.push({t:t,head:head});
+     return save_().then(function(){FORM=null;menu_();$('msg3').textContent='تمت إضافة قسم «'+t+'». سيظهر في صفحة كل فرد، ويمكنك الإضافة إليه من هناك.';});}});
 }
 function save_(){return enc_(DATA,PASS).then(function(box){return kset_('box',box);});}
-function addSave_(){
-  var s=P.sections[ADD.i];if(!s)return;var src=DATA.sheets[s.si],row=[];for(var j=0;j<src.head.length;j++)row.push('');
-  row[0]=P.serial;var any=false;
-  [].forEach.call($('addB').querySelectorAll('[data-j]'),function(el){var v=el.value.trim();if(el.dataset.d&&v){var m=v.split('-');v=m[2]+'/'+m[1]+'/'+m[0];}if(v)any=true;row[+el.dataset.j+1]=v;});
-  if(!any){$('msg5').textContent='اكتب بيانات الأول.';return;}
-  if(src.head[1]==='')row[1]=P.name;if(src.head[2]==='')row[2]=P.rank;
-  src.rows.push(row);DATA.pend=DATA.pend||{add:[],del:[]};DATA.pend.add.push({t:src.title,row:row.slice()});
-  save_().then(function(){var id=P.serial,i=ADD.i;var r=person_(id);showP_(r.p);history.back();setTimeout(function(){render_({v:'sec',i:i});},60);})
-  .catch(function(){$('msg5').textContent='حدثت مشكلة أثناء الحفظ.';});
-}
 function delRow_(i,j){
   var s=P.sections[i];if(!s||!isAdm_())return;if(!confirm('حذف هذا التسجيل نهائيًا من التطبيق؟'))return;
   var src=DATA.sheets[s.si],k=s.ix[j],row=src.rows[k];if(!row)return;src.rows.splice(k,1);
-  DATA.pend=DATA.pend||{add:[],del:[]};var key=JSON.stringify(row),ai=-1;
+  var key=JSON.stringify(row),ai=-1;pend_();
   DATA.pend.add.forEach(function(a,n){if(a.t===src.title&&JSON.stringify(a.row)===key)ai=n;});
   if(ai>=0)DATA.pend.add.splice(ai,1);else DATA.pend.del.push({t:src.title,row:row.slice()});
-  save_().then(function(){var id=P.serial;var r=person_(id);showP_(r.p);history.back();setTimeout(function(){render_({v:'sec',i:i});},60);});
+  afterChange_(P.serial,i);
 }
-function rkey_(r){return JSON.stringify(r.map(function(x,i){return (i===1||i===2)?'':String(x==null?'':x).trim();}).filter(function(x,i,a){return true;}).join('|').replace(/\|+$/,''));}
+function rkey_(r,full){return JSON.stringify((r||[]).map(function(x,i){return (!full&&(i===1||i===2))?'':String(x==null?'':x).trim();}).join('|').replace(/\|+$/,''));}
 function mergePend_(obj,pend){
-  var keep={add:[],del:[]};
-  pend.add.forEach(function(a){var s=obj.sheets.filter(function(x){return x.title===a.t;})[0];if(!s)return;var k=rkey_(a.row);
-    var has=s.rows.some(function(r){return rkey_(r)===k;});if(!has){var y=a.row.slice(0,s.head.length);s.rows.push(y);keep.add.push(a);}});
-  pend.del.forEach(function(d){var s=obj.sheets.filter(function(x){return x.title===d.t;})[0];if(!s)return;var k=rkey_(d.row);
-    var ix=-1;s.rows.forEach(function(r,n){if(ix<0&&rkey_(r)===k)ix=n;});if(ix>=0){s.rows.splice(ix,1);keep.del.push(d);}});
+  var keep={add:[],del:[],edit:[],ph:(pend.ph||[]).slice(),sheets:[]};
+  function sh(t){if(obj.main.title===t)return obj.main;return obj.sheets.filter(function(x){return x.title===t;})[0];}
+  (pend.sheets||[]).forEach(function(x){if(!sh(x.t)){obj.sheets.push({title:x.t,head:x.head.slice(),rows:[]});keep.sheets.push(x);}});
+  (pend.edit||[]).forEach(function(x){var s=sh(x.t);if(!s)return;var full=s===obj.main,kb=rkey_(x.before,full),ka=rkey_(x.after,full),ix=-1;
+    if(s.rows.some(function(r){return rkey_(r,full)===ka;}))return;
+    s.rows.forEach(function(r,n){if(ix<0&&rkey_(r,full)===kb)ix=n;});if(ix>=0){s.rows[ix]=x.after.slice(0,s.head.length);keep.edit.push(x);}});
+  (pend.add||[]).forEach(function(a){var s=sh(a.t);if(!s)return;var full=s===obj.main,k=rkey_(a.row,full);
+    if(s.rows.some(function(r){return rkey_(r,full)===k;}))return;
+    if(full&&s.rows.some(function(r){return ser_(r[0])===ser_(a.row[0]);}))return;
+    s.rows.push(a.row.slice(0,s.head.length));keep.add.push(a);});
+  (pend.del||[]).forEach(function(d){var s=sh(d.t);if(!s)return;var full=s===obj.main,k=rkey_(d.row,full),ix=-1;
+    s.rows.forEach(function(r,n){if(ix<0&&rkey_(r,full)===k)ix=n;});if(ix>=0){s.rows.splice(ix,1);keep.del.push(d);}});
   obj.pend=keep;
 }
 

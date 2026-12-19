@@ -188,6 +188,59 @@ details[open] summary:after{content:"▴"}
  .tl:hover,.btn:hover,.back:hover{filter:brightness(1.05)}
  .scan .frame{max-width:380px}
 }
+/* design 4 */
+.head{padding:14px 14px 18px;border-radius:0 0 22px 22px;border-bottom:3px solid var(--gold)}
+.brand{gap:12px}.logo{width:64px;height:64px}.logo img{width:52px;height:52px}
+.ht b{font-size:18px}.ht span{font-size:12.5px}.pill{font-size:12.5px;margin-top:4px}
+.flag{height:7px}
+.wrap{padding:12px 14px 0}
+.card{box-shadow:0 2px 8px rgba(10,26,82,.05)}
+.title{display:flex;align-items:center;gap:10px;font-size:20px;margin:6px 0 12px}
+.title:before,.title:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.title:after{background:linear-gradient(270deg,transparent,var(--gold))}
+.dh{text-align:center;border:0;padding:0;margin:18px 0 10px;font-size:15px}
+.dh span,.lbl4 span{border-bottom:2px solid var(--gold);padding:0 10px 3px}
+.lbl4{text-align:center;font-weight:900;color:var(--navy);font-size:15px;margin:18px 0 10px}
+.dtiles{grid-template-columns:1fr 1fr;gap:10px}
+.dt2{flex-direction:row;align-items:center;gap:10px;border-top:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:none}
+.dt2 i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--acb,#EEF1FA);color:var(--ac);font-style:normal;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+.dt2 .tx4{display:flex;flex-direction:column;min-width:0}
+.dt2 b{font-size:21px}.dt2 span{font-size:11.5px;color:#6B6450;line-height:1.45}
+.dt2.alr b{display:none}.dt2.alr:not(.zero){background:#fff}
+.dt2.zero{opacity:.6}
+.hero{padding-top:18px}
+.phbox{width:124px}.photo,.noph{width:124px;height:158px;border-radius:14px}.photo img{border-radius:11px}
+.phbox .badge{min-width:34px;height:34px;font-size:15px;top:-10px;right:-12px}
+.nm{font-size:20px;margin-top:2px}.rk{font-size:13px;padding:2px 16px;margin-top:5px}
+.rib{top:20px;left:-40px;width:160px;font-size:12px;padding:6px 0}
+.hm{display:flex;margin-top:12px;border-top:1px solid #F0EADB;padding-top:10px}
+.hm:empty{display:none}
+.hm div{flex:1;min-width:0;padding:0 6px}.hm div+div{border-right:1px solid #F0EADB}
+.hm small{display:block;font-weight:800;font-size:11.5px;color:var(--muted)}
+.hm b{display:block;font-weight:900;font-size:14px;color:var(--navy);line-height:1.5;word-break:break-word}
+.hm b.num{direction:ltr;unicode-bidi:plaintext;letter-spacing:.5px}
+.acts{gap:8px;margin:12px 0}
+.acts .tl{background:#fff;border:1.5px solid var(--gold);box-shadow:none;padding:7px 14px;font-size:13px;color:var(--navy)}
+.acts .tl span{font-size:14px}
+.grid{gap:8px;margin-top:0}
+.f{min-height:64px;padding:9px 8px;border-radius:12px;gap:2px}
+.f span{font-size:11.5px}.f b{font-size:14px}
+.tiles{grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+.tile{display:block;padding:10px 12px 10px 42px;border-radius:14px;min-height:62px}
+.tile:before{width:4px}
+.tile .ic,.tile .ar{display:none}
+.tile .tt b{font-size:14px}.tile .tt small{font-size:10.5px;color:#6B6450;font-weight:700}
+.tile .cn{position:absolute;left:10px;top:10px;min-width:26px;height:26px;border-radius:8px;padding:0 6px;font-size:13px;background:var(--acb);color:var(--ac)}
+.tile.zero .cn{background:#EFECE4;color:#9a917c}
+.rs{border-radius:12px}
+.mi{border-radius:12px;padding:12px 14px;font-size:14.5px}
+.bar .back,.tobar .back{padding:6px 16px;font-size:13px}
+@media screen and (min-width:960px){
+ .dtiles{grid-template-columns:repeat(3,1fr)}
+ #view .tiles{grid-template-columns:1fr 1fr}
+}
+.acts{flex-wrap:wrap;gap:6px}.acts .tl{padding:7px 11px;font-size:12.5px;gap:5px}
+.acts .msg:empty{display:none}
+.sbox{font-size:15px}
 </style>
 </head>
 <body>
@@ -255,8 +308,8 @@ details[open] summary:after{content:"▴"}
   </div>
 
   <div id="dash" class="hide">
-   <div class="dh">الملخص</div><div class="dtiles" id="dsum"></div>
-   <div class="dh">التنبيهات</div><div class="dtiles" id="dalr"></div>
+   <div class="dh"><span>الملخص</span></div><div class="dtiles" id="dsum"></div>
+   <div class="dh"><span>التنبيهات</span></div><div class="dtiles" id="dalr"></div>
   </div>
 
   <div id="lst" class="card hide">
@@ -279,7 +332,7 @@ details[open] summary:after{content:"▴"}
    <div class="card hero"><div class="rib hide" id="rib"></div><div class="rib2 hide" id="rib2"></div>
     <div class="phbox"><div class="photo" id="phw"><img id="ph" alt=""></div><div class="noph" id="noph">ستُضاف الصورة قريبًا</div><span class="badge" id="sn2"></span></div>
     <div class="nm" id="nm"></div>
-    <div class="rk" id="rk"></div>
+    <div class="rk" id="rk"></div><div class="hm" id="hm"></div>
    </div>
    <div class="acts sv2"><button class="tl adm2" onclick="editP_()"><span>✎</span>تعديل البيانات</button><button class="tl" onclick="printP_('pdf')"><span>⇩</span>حفظ PDF</button><button class="tl" onclick="printP_('img')"><span>▦</span>حفظ صورة</button><div class="msg" id="pmsg" style="flex-basis:100%;margin-top:6px"></div></div>
    <div id="main"><div id="grid"></div><div id="secs"></div></div>
@@ -365,7 +418,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='10';
+var VER='11';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -411,7 +464,7 @@ function bump_(){clearTimeout(timer);timer=setTimeout(lock_,LOCK_MIN*60000);}
 var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(DATA&&hiddenAt&&Date.now()-hiddenAt>LOCK_MIN*60000)lock_();});
 function lock_(){
   clearTimeout(timer);scanClose_();DATA=null;PASS=null;P=null;
-  $('ph').removeAttribute('src');$('grid').innerHTML='';$('secs').innerHTML='';$('sub').innerHTML='';$('nm').textContent='';$('res').innerHTML='';$('q').value='';
+  $('ph').removeAttribute('src');$('grid').innerHTML='';$('hm').innerHTML='';$('secs').innerHTML='';$('sub').innerHTML='';$('nm').textContent='';$('res').innerHTML='';$('q').value='';
   showMain_();if(!META){show('setup');return;}show('login');setTimeout(function(){$('pw').focus();},50);
 }
 
@@ -461,6 +514,8 @@ function showP_(p){
   var ORDER=['رقم الشرطة','الجهة والعمل المسند','تاريخ الميلاد','السن','تاريخ التعيين','مدة الخدمة','الرقم القومي','رقم التليفون','العنوان'];
   var map={},keys=[];(p.fields||[]).forEach(function(f){var k=String(f[0]).trim();map[k]=f[1];keys.push(k);});
   keys.sort(function(a,b){var x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y);});
+  var HM=['رقم الشرطة','الجهة والعمل المسند'],hm='';HM.forEach(function(k){if(map[k]!==undefined&&String(map[k]).trim())hm+='<div><small>'+esc(k)+'</small><b'+(/رقم/.test(k)?' class="num"':'')+'>'+esc(map[k])+'</b></div>';});
+  $('hm').innerHTML=hm;keys=keys.filter(function(k){return HM.indexOf(k)<0||!String(map[k]||'').trim();});
   var g='<div class="grid">';
   keys.forEach(function(k){var v=map[k],num=/رقم|تاريخ/.test(k),wide=/عنوان|ملاحظ/.test(k)||String(v||'').length>26;
     var val=esc(v);if(/تليفون|موبايل/.test(k)&&v)val='<a href="tel:'+String(v).replace(/\D/g,'')+'">'+esc(v)+'</a>';
@@ -490,7 +545,7 @@ function renderTiles_(){
   (P.sections||[]).forEach(function(s,i){var a=ac_(s.title),n=s.rows.length;
     var sub=n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][cols_(s).d]||'—')):'لا توجد بيانات مسجلة';
     h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'sec\','+i+')"><span class="ic">'+a[2]+'</span><span class="tt"><b>'+esc(s.title)+'</b><small>'+sub+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';});
-  $('secs').innerHTML=h+'</div>';
+  $('secs').innerHTML=((P.sections||[]).length?'<div class="lbl4"><span>السجلات</span></div>':'')+h+'</div>';
 }
 function go_(v,i,j){var st={v:v,i:i,j:j};try{history.pushState(st,'');}catch(e){}render_(st);}
 function back_(){try{history.back();}catch(e){render_({v:'main'});}}
@@ -773,14 +828,14 @@ function buildLists_(){
   LISTS=L;return L;
 }
 var DEF=[
- ['sum','lw','عمل خفيف ساري','#E8711A'],['sum','med','ممنوع طبي (السلاح)','#B3121A'],['sum','sick','في إجازة مرضية الآن','#1F5FBF'],
- ['sum','penM','جزاءات السنة الحالية','#7A1020'],['sum','badge','تحت الملاحظة السرية','#222'],
- ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF'],
- ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0']];
+ ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
+ ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],
+ ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
+ ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
-  a+='<div class="dt2" style="--ac:#0A1A52;cursor:default"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div>';
-  DEF.forEach(function(d){var n=(L[d[1]]||[]).length,h='<button class="dt2'+(n?'':' zero')+(d[0]==='alr'?' alr':'')+'" style="--ac:'+d[3]+'" onclick="openList_(\''+d[1]+'\')"><b>'+n+'</b><span>'+d[2]+'</span></button>';
+  a+='<div class="dt2" style="--ac:#0A1A52;--acb:#EEF1FA;cursor:default"><i>👥</i><div class="tx4"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div></div>';
+  DEF.forEach(function(d){var n=(L[d[1]]||[]).length,al=d[0]==='alr',h='<button class="dt2'+(n?'':' zero')+(al?' alr':'')+'" style="--ac:'+d[3]+';--acb:'+(d[4]||'#EEF1FA')+'" onclick="openList_(\''+d[1]+'\')"><i>'+(al?n:d[5])+'</i><div class="tx4"><b>'+n+'</b><span>'+d[2]+'</span></div></button>';
     if(d[0]==='sum')a+=h;else b+=h;});
   $('dsum').innerHTML=a;$('dalr').innerHTML=b;
 }

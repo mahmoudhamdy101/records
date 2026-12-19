@@ -621,7 +621,7 @@ function prepUpd_(){UPD=null;kget_('box').then(function(b){if(b)UPD=JSON.stringi
 function updNm_(ext){var d=new Date();return 'تحديث_السجلات_'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+ext;}
 function sendUpd_(){var u=$('updBox');u.classList.toggle('hide');$('updMsg').textContent='';
   if(!u.classList.contains('hide'))u.scrollIntoView({behavior:'smooth',block:'center'});}
-function updMsg_(t,ok){var m=$('updMsg');m.style.color=ok?'#1B7A3A':'';m.textContent=t;}
+function updMsg_(t,ok){if(ok)$('msg3').textContent='';var m=$('updMsg');m.style.color=ok?'#1B7A3A':'';m.textContent=t;}
 function shareUpd_(){
   if(!UPD){updMsg_('جارٍ تجهيز الملف… حاول مرة أخرى بعد ثانية.');prepUpd_();return;}
   var f=new File([UPD],updNm_('.txt'),{type:'text/plain'});

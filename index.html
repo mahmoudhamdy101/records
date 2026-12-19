@@ -716,7 +716,7 @@ function buildLists_(){
       if(st&&st<=T&&(!bk||bk>T))add('sick',r[0],'من '+fmt_(st)+(bk?' · العودة '+fmt_(bk):'')+(dg?' · '+dg:''));
       if(st&&!bk)add('noBack',r[0],'إبلاغ '+fmt_(st)+(dg?' · '+dg:''));});}
   var pn=sheet_('الجزاءات');
-  if(pn){var h3=pn.head,iDt=colIx_(h3,/تاريخ/),iW=colIx_(h3,/وصف/),cnt={},m0=new Date(T.getFullYear(),T.getMonth(),1),six=new Date(T);six.setDate(six.getDate()-365);
+  if(pn){var h3=pn.head,iDt=colIx_(h3,/تاريخ/),iW=colIx_(h3,/وصف/),cnt={},m0=new Date(T.getFullYear(),0,1),six=new Date(T);six.setDate(six.getDate()-365);
     pn.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var d=iDt>=0?allDates_(r[iDt])[0]:null;if(!d)return;
       if(d>=m0)add('penM',r[0],fmt_(d)+(iW>=0?' · '+r[iW]:''));
       if(d>=six){var k=ser_(r[0]);cnt[k]=(cnt[k]||0)+1;}});
@@ -730,7 +730,7 @@ function buildLists_(){
 }
 var DEF=[
  ['sum','lw','عمل خفيف ساري','#E8711A'],['sum','med','ممنوع طبي (السلاح)','#B3121A'],['sum','sick','في إجازة مرضية الآن','#1F5FBF'],
- ['sum','penM','جزاءات الشهر الحالي','#7A1020'],['sum','badge','عليهم شارات','#222'],
+ ['sum','penM','جزاءات السنة الحالية','#7A1020'],['sum','badge','تحت الملاحظة السرية','#222'],
  ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A'],['alr','noBack','إجازة مرضية من غير تاريخ عودة','#1F5FBF'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A'],['alr','ret','وصل أو قرب يوصل 60 سنة','#5B3FA0']];
 function renderDash_(){

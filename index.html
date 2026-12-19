@@ -215,9 +215,9 @@ details[open] summary:after{content:"▴"}
   <div id="imp" class="card hide">
    <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)" id="impT">استيراد البيانات</div>
    <div id="impA">
-    <label>1) ملف Excel (سجلات_الأفراد.xlsx)</label>
+    <label>1) ملف Excel — أو الملف المجمّع (ZIP فيه الـ Excel والصور)</label>
     <button class="btn ghost" onclick="$('fx').click()" id="fxB">اختيار ملف Excel</button>
-    <label>2) الصور (ملف مضغوط ZIP أو صور) — اختياري</label>
+    <label>2) الصور (لو مش جوه الملف المجمّع) — اختياري</label>
     <button class="btn ghost" onclick="$('fp').click()" id="fpB">اختيار الصور</button>
    </div>
    <div id="impV" class="hide">
@@ -291,7 +291,7 @@ details[open] summary:after{content:"▴"}
    <div class="mlist">
     <button class="mi" onclick="menuClose_();scan_()">▣ مسح كارت بالكاميرا</button>
     <button class="mi adm" onclick="impStart_('admin',true)">⇪ استيراد ملف Excel جديد</button>
-    <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel والصور (من الموبايل للكمبيوتر)</button>
+    <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel والصور في ملف واحد (للكمبيوتر)</button>
     <button class="mi adm" onclick="sendUpd_()">⇧ إرسال ملف تحديث (للمستخدمين أو نسخة احتياطية)</button>
     <button class="mi" onclick="impStart_('viewer',true)">⇩ فتح ملف تحديث جديد</button>
     <button class="mi adm" onclick="chPw_()">⚿ تغيير كلمة السر</button>
@@ -319,7 +319,7 @@ details[open] summary:after{content:"▴"}
  </div>
 
  <div id="sheetBox"></div>
- <input type="file" id="fx" class="hide" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+ <input type="file" id="fx" class="hide" multiple>
  <input type="file" id="fp" class="hide" multiple>
  <input type="file" id="fr" class="hide">
 
@@ -583,9 +583,17 @@ function impStart_(mode,fromMenu){
   $('impGo').textContent=mode==='admin'?'حفظ البيانات':'فتح الملف وحفظه';
 }
 function impCancel_(){if(DATA)menu_();else if(META)lock_();else show('setup');}
-$('fx').onchange=function(){var f=this.files[0];this.value='';if(!f)return;$('fxB').textContent='جارٍ القراءة...';
-  f.arrayBuffer().then(function(buf){IMP.parsed=parseWb_(XLSX.read(buf,{type:'array'}));$('fxB').textContent='✓ '+f.name;review_();})
-  .catch(function(e){$('fxB').textContent='اختيار ملف Excel';$('msg2').textContent='الملف ده مش ملف Excel صالح.';});};
+$('fx').onchange=function(){var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;$('fxB').textContent='جارٍ القراءة...';$('msg2').textContent='';
+  var xl=null,imgs=[],zips=[];
+  fs.forEach(function(f){if(/\.xlsx?$/i.test(f.name))xl=f;else if(/\.zip$/i.test(f.name)||/zip/.test(f.type))zips.push(f);else imgs.push(f);});
+  Promise.all(zips.map(function(z){return JSZip.loadAsync(z).then(function(zz){var hit=null;zz.forEach(function(p,e){if(!e.dir&&/\.xlsx$/i.test(p)&&!/(^|\/)(~\$|\._)/.test(p))hit=e;});
+      return hit?hit.async('arraybuffer').then(function(b){return {xl:b,name:hit.name.split('/').pop()};}):{};});}))
+  .then(function(rs){var buf=null,nm='';rs.forEach(function(r){if(r.xl&&!buf){buf=r.xl;nm=r.name;}});
+    var p=xl?xl.arrayBuffer().then(function(b){nm=xl.name;return b;}):Promise.resolve(buf);
+    return p.then(function(b){if(!b)throw 'noxl';IMP.parsed=parseWb_(XLSX.read(b,{type:'array'}));$('fxB').textContent='✓ '+nm;
+      var phs=zips.concat(imgs);if(!phs.length){review_();return;}
+      $('fpB').textContent='جارٍ تجهيز الصور...';return readPhotos_(phs).then(function(ph){if(Object.keys(ph).length){IMP.photos=ph;$('fpB').textContent='✓ '+Object.keys(ph).length+' صورة';}else $('fpB').textContent='اختيار الصور';review_();});});})
+  .catch(function(e){$('fxB').textContent='اختيار ملف Excel';$('fpB').textContent='اختيار الصور';$('msg2').textContent=e==='noxl'?'مش لاقي ملف Excel جوه الملف ده.':'الملف ده مش ملف Excel أو ZIP صالح.';});};
 $('fp').onchange=function(){var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;$('fpB').textContent='جارٍ تجهيز الصور...';
   readPhotos_(fs).then(function(ph){IMP.photos=ph;$('fpB').textContent='✓ '+Object.keys(ph).length+' صورة';review_();})
   .catch(function(){$('fpB').textContent='اختيار الصور';$('msg2').textContent='تعذر قراءة الصور.';});};
@@ -832,12 +840,11 @@ function exportXl_(){
       var iS=s.head.indexOf('الحالة');if(iS>=0)y[iS]='(تلقائي)';return y;});addWs(s.title,s.head,rows);});
     var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     var d=new Date(),tag=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-    var fx=new File([out],'سجلات_الأفراد_'+tag+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    var z=new JSZip();Object.keys(DATA.photos||{}).forEach(function(k){var u=DATA.photos[k];var i=u.indexOf(',');if(i>0)z.file(k+'.jpg',u.substr(i+1),{base64:true});});
+    var z=new JSZip();z.file('records.xlsx',out);
+    Object.keys(DATA.photos||{}).forEach(function(k){var u=DATA.photos[k];var i=u.indexOf(',');if(i>0)z.file('photos/'+k+'.jpg',u.substr(i+1),{base64:true});});
     z.generateAsync({type:'blob',compression:'STORE'}).then(function(zb){
-      var fz=new File([zb],'صور_السجلات_'+tag+'.zip',{type:'application/zip'});
-      dl_(fx);setTimeout(function(){dl_(fz);},700);
-      $('msg3').textContent='تم حفظ ملفين في التنزيلات: ملف Excel وملف الصور. انقلهم للكمبيوتر بالكابل — الملفين دول مش متشفرين.';});
+      dl_(new File([zb],'سجلات_الأفراد_كامل_'+tag+'.zip',{type:'application/zip'}));
+      $('msg3').textContent='تم حفظ ملف واحد في التنزيلات فيه ملف Excel والصور. انقله للكمبيوتر بالكابل — الملف ده مش متشفر.';});
   }catch(e){$('msg3').textContent='حدثت مشكلة أثناء التصدير.';}
 }
 function dl_(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);}

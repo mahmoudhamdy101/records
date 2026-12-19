@@ -241,6 +241,8 @@ details[open] summary:after{content:"▴"}
 .acts{flex-wrap:wrap;gap:6px}.acts .tl{padding:7px 11px;font-size:12.5px;gap:5px}
 .acts .msg:empty{display:none}
 .sbox{font-size:15px}
+.updbox{background:#FBF9F3;border:1px dashed var(--gold);border-radius:12px;padding:10px}
+.updbox .sv2 .tl{flex:1;font-size:13px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -350,6 +352,7 @@ details[open] summary:after{content:"▴"}
     <button class="mi adm" onclick="impStart_('admin',true)">⇪ استيراد ملف Excel جديد</button>
     <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel (والصور بداخله) إلى الكمبيوتر</button>
     <button class="mi adm" onclick="sendUpd_()">⇧ إرسال ملف تحديث (للمستخدمين أو نسخة احتياطية)</button>
+    <div id="updBox" class="updbox hide"><div class="sv2"><button class="tl" onclick="shareUpd_()"><span>⇪</span>مشاركة (واتساب)</button><button class="tl" onclick="dlUpd_()"><span>⇩</span>حفظ في التنزيلات</button></div><div class="shint">الملف مشفر بكلمة السر، ويمكن إرساله على واتساب.</div><div class="msg" id="updMsg"></div></div>
     <button class="mi" onclick="impStart_('viewer',true)">⇩ فتح ملف تحديث جديد</button>
     <button class="mi adm" onclick="chPw_()">⚿ تغيير كلمة السر</button>
     <button class="mi" onclick="lock_()">🔒 قفل الآن</button>
@@ -418,7 +421,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='11';
+var VER='12';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -607,21 +610,29 @@ function hit_(t){var m=String(t).match(/[?&]id=(\d+)/)||String(t).match(/^\s*(\d
 function scanClose_(){clearInterval(scanLoop);scanLoop=null;if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}$('vid').srcObject=null;$('scan').classList.add('hide');}
 
 /* ================= القائمة ================= */
-function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';
+function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';$('msg3').style.color='';$('updBox').classList.add('hide');prepUpd_();
   var adm=META&&META.role==='admin';[].forEach.call(document.querySelectorAll('.mi.adm'),function(b){b.classList.toggle('hide',!adm);});
   var ls=+localStorage.getItem('rv2_lastsend')||0,old=adm&&(Date.now()-ls>7*864e5);
   $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
   if(old)$('msg3').textContent='تذكير: مر أكثر من أسبوع دون نسخة احتياطية. اضغط «إرسال ملف تحديث» واحفظه لديك.';}
 function menuClose_(){showSearch_();}
-function sendUpd_(){
-  kget_('box').then(function(box){
-    var d=new Date(),nm='تحديث_السجلات_'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.rec';
-    var f=new File([JSON.stringify(box)],nm,{type:'application/octet-stream'});
-    localStorage.setItem('rv2_lastsend',Date.now());
-    if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:'تحديث سجلات الأفراد'}).catch(function(){});}
-    var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
-    $('msg3').textContent='تم حفظ ملف التحديث في التنزيلات.';
-  });
+var UPD=null;
+function prepUpd_(){UPD=null;kget_('box').then(function(b){if(b)UPD=JSON.stringify(b);});}
+function updNm_(ext){var d=new Date();return 'تحديث_السجلات_'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+ext;}
+function sendUpd_(){var u=$('updBox');u.classList.toggle('hide');$('updMsg').textContent='';
+  if(!u.classList.contains('hide'))u.scrollIntoView({behavior:'smooth',block:'center'});}
+function updMsg_(t,ok){var m=$('updMsg');m.style.color=ok?'#1B7A3A':'';m.textContent=t;}
+function shareUpd_(){
+  if(!UPD){updMsg_('جارٍ تجهيز الملف… حاول مرة أخرى بعد ثانية.');prepUpd_();return;}
+  var f=new File([UPD],updNm_('.txt'),{type:'text/plain'});
+  if(!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))){updMsg_('المشاركة غير مدعومة على هذا الجهاز. استخدم زر «حفظ في التنزيلات» ثم أرسل الملف من مدير الملفات أو من واتساب.');return;}
+  navigator.share({files:[f],title:'تحديث سجلات الأفراد'}).then(function(){localStorage.setItem('rv2_lastsend',Date.now());updMsg_('تم إرسال ملف التحديث.',true);})
+  .catch(function(e){if(e&&e.name==='AbortError'){updMsg_('تم إلغاء المشاركة.');return;}updMsg_('تعذرت المشاركة ('+(e&&e.name||'خطأ')+'). استخدم زر «حفظ في التنزيلات».');});
+}
+function dlUpd_(){
+  if(!UPD){updMsg_('جارٍ تجهيز الملف… حاول مرة أخرى بعد ثانية.');prepUpd_();return;}
+  try{var f=new File([UPD],updNm_('.rec'),{type:'application/octet-stream'});dl_(f);localStorage.setItem('rv2_lastsend',Date.now());
+    updMsg_('تم حفظ ملف التحديث في مجلد التنزيلات (Download).',true);}catch(e){updMsg_('تعذر الحفظ: '+e.message);}
 }
 function chPw_(){show('chpw');$('np1').value='';$('np2').value='';$('msg4').textContent='';}
 function chPwClose_(){menu_();}

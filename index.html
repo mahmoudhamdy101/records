@@ -421,7 +421,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='13';
+var VER='14';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -836,8 +836,11 @@ function buildLists_(){
   var iBd=DATA.main.head.indexOf('تاريخ الميلاد');
   if(iBd>=0)DATA.main.rows.forEach(function(r){var b=pdmy_(r[iBd]);if(!b)return;var s60=new Date(b.getFullYear()+60,b.getMonth(),b.getDate());
     var dd=(s60-T)/864e5;if(dd<=365)add('ret',r[0],(dd<0?'بلغ 60 سنة في ':'يبلغ 60 سنة في ')+fmt_(s60));});
+  var M=DATA.main,iJ=M.head.indexOf('الجهة والعمل المسند');M.rows.forEach(function(r){add('all',r[0],iJ>=0?r[iJ]:'');});
   LISTS=L;return L;
 }
+var ALLD=['tot','all','إجمالي الأفراد','#0A1A52'];
+function def_(k){return k==='all'?ALLD:DEF.filter(function(x){return x[1]===k;})[0];}
 var DEF=[
  ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
  ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],
@@ -845,14 +848,14 @@ var DEF=[
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
-  a+='<div class="dt2" style="--ac:#0A1A52;--acb:#EEF1FA;cursor:default"><i>👥</i><div class="tx4"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div></div>';
+  a+='<button class="dt2" style="--ac:#0A1A52;--acb:#EEF1FA" onclick="openList_(\'all\')"><i>👥</i><div class="tx4"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div></button>';
   DEF.forEach(function(d){var n=(L[d[1]]||[]).length,al=d[0]==='alr',h='<button class="dt2'+(n?'':' zero')+(al?' alr':'')+'" style="--ac:'+d[3]+';--acb:'+(d[4]||'#EEF1FA')+'" onclick="openList_(\''+d[1]+'\')"><i>'+(al?n:d[5])+'</i><div class="tx4"><b>'+n+'</b><span>'+d[2]+'</span></div></button>';
     if(d[0]==='sum')a+=h;else b+=h;});
   $('dsum').innerHTML=a;$('dalr').innerHTML=b;
 }
 var CUR_LIST='';
 function openList_(k,noPush){
-  if(!DATA)return;$('msg6').textContent='';buildLists_();var d=DEF.filter(function(x){return x[1]===k;})[0];if(!d)return;
+  if(!DATA)return;$('msg6').textContent='';buildLists_();var d=def_(k);if(!d)return;
   CUR_LIST=k;var it=LISTS[k]||[],pm=pmap_();
   $('lstT').textContent=d[2]+' ('+it.length+')';$('lstS').textContent='بتاريخ '+fmt_(today_());
   $('lstR').innerHTML=it.length?it.map(function(x){var r=pm[x.id]||[];return '<button class="rs" onclick="openP_(\''+x.id+'\')"><span class="badge">'+esc(x.id)+'</span><span class="tx"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(x.det?' · '+esc(x.det):'')+'</small></span><span class="ar">‹</span></button>';}).join(''):'<div class="empty2">لا يوجد</div>';
@@ -890,7 +893,7 @@ function doPrint_(html,kind,name,msgId){
   .then(function(){BUSY=false;box.innerHTML='';});
 }
 function fname_(t){return String(t).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_').slice(0,80);}
-function printList_(kind){var d=DEF.filter(function(x){return x[1]===CUR_LIST;})[0],it=LISTS[CUR_LIST]||[],pm=pmap_();
+function printList_(kind){var d=def_(CUR_LIST),it=LISTS[CUR_LIST]||[],pm=pmap_();
   var h=prHead_()+'<div class="pr-t">'+esc(d?d[2]:'')+' — '+it.length+'</div><table class="pr"><tr><th>م</th><th>المسلسل</th><th>الاسم</th><th>الرتبة</th><th>التفاصيل</th></tr>';
   it.forEach(function(x,i){var r=pm[x.id]||[];h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.id)+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(x.det)+'</td></tr>';});
   h+='</table><div class="pr-f">بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h,kind,fname_((d?d[2]:'قائمة')+'_'+fmt_(new Date()).replace(/\//g,'-')),'msg6');}

@@ -244,6 +244,7 @@ details[open] summary:after{content:"▴"}
    <button class="btn" id="go">فتح البيانات</button>
    <div class="spin" id="spin"></div>
    <div class="msg" id="msg"></div>
+   <div class="foot" id="verL"></div>
   </div>
 
   <div id="srch" class="card hide">
@@ -361,9 +362,15 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+var VER='9';
+if('serviceWorker' in navigator){
+  var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtl||reloaded)return;reloaded=true;if(!DATA)location.reload();else UPD_READY=true;});
+}
+var UPD_READY=false;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-$('sn').textContent=PID||'—';
+$('sn').textContent=PID||'—';$('verL').textContent='إصدار البرنامج '+VER;
 if(!PID){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='الدخول إلى البحث';document.title='البحث — سجلات الأفراد';}
 function boot_(){kget_('meta').then(function(m){META=m||null;
   if(!META){show('setup');return;}
@@ -545,7 +552,7 @@ function scanClose_(){clearInterval(scanLoop);scanLoop=null;if(stream){stream.ge
 function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';
   var adm=META&&META.role==='admin';[].forEach.call(document.querySelectorAll('.mi.adm'),function(b){b.classList.toggle('hide',!adm);});
   var ls=+localStorage.getItem('rv2_lastsend')||0,old=adm&&(Date.now()-ls>7*864e5);
-  $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد';
+  $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (فيه تحديث جديد — اقفل البرنامج وافتحه)':'');
   if(old)$('msg3').textContent='تذكير: عدّى أكتر من أسبوع من غير نسخة احتياطية. دوس «إرسال ملف تحديث» وابعته لنفسك.';}
 function menuClose_(){showSearch_();}
 function sendUpd_(){

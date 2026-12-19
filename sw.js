@@ -1,5 +1,5 @@
-var C='records-root-5';
-var FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','lib/xlsx.mini.min.js','lib/jszip.min.js','lib/jsqr.js',
+var C='records-root-6';
+var FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','lib/xlsx.mini.min.js','lib/jszip.min.js','lib/jsqr.js','lib/htmltoimage.js','lib/jspdf.js',
 'fonts/alexandria-arabic-600-normal.woff2','fonts/alexandria-arabic-800-normal.woff2','fonts/alexandria-arabic-900-normal.woff2',
 'fonts/alexandria-latin-600-normal.woff2','fonts/alexandria-latin-800-normal.woff2','fonts/alexandria-latin-900-normal.woff2'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});

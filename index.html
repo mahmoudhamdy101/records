@@ -148,26 +148,22 @@ details[open] summary:after{content:"▴"}
 .addbtn{display:flex;gap:8px;margin:0 0 10px}.addbtn .tl{flex:1}
 .delb{display:block;margin:12px auto 0;background:#fff;color:#B3121A;border:1.5px solid #E7B4B4;border-radius:12px;padding:9px 22px;font:900 14px Alexandria,Tahoma,sans-serif;cursor:pointer}
 .warnbox{max-height:220px;overflow:auto}
-#printArea{display:none}
-@media print{
- @page{size:A4;margin:12mm}
- body{background:#fff!important}
- .app>*:not(#printArea){display:none!important}
- .app{padding:0!important;margin:0!important;max-width:none!important;background:#fff!important;box-shadow:none!important}
- #printArea{display:block!important;font-family:Alexandria,Tahoma,sans-serif;color:#111;direction:rtl}
- .pr-h{display:flex;align-items:center;gap:12px;border-bottom:3px solid #C9A646;padding-bottom:8px;margin-bottom:10px}
- .pr-h img{width:60px}.pr-h div{font-weight:800;font-size:11pt;line-height:1.5}
- .pr-t{font-weight:900;font-size:15pt;color:#0A1A52;margin:6px 0}
- .pr-p{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
- .pr-p img{width:30mm;height:40mm;object-fit:cover;border:1px solid #999}
- .pr-p .n{font-weight:900;font-size:14pt}.pr-p .r{font-weight:800;font-size:11pt;color:#444}
- table.pr{width:100%;border-collapse:collapse;font-size:9.5pt;margin:4px 0 10px}
- table.pr th{background:#0A1A52!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:4px;font-weight:800}
- table.pr td{border:1px solid #bbb;padding:3px 5px;vertical-align:top}
- table.pr td.k{background:#F3EEDF!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:800;width:28%}
- .pr-s{font-weight:900;font-size:12pt;color:#0A1A52;margin-top:8px}
- .pr-f{margin-top:14px;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:4px}
-}
+#sheetBox{position:fixed;left:-12000px;top:0;width:794px;pointer-events:none}
+.sheet{width:794px;box-sizing:border-box;padding:40px 42px;background:#fff;font-family:Alexandria,Tahoma,sans-serif;color:#111;direction:rtl;font-weight:600}
+.sheet .pr-h{display:flex;align-items:center;gap:12px;border-bottom:3px solid #C9A646;padding-bottom:8px;margin-bottom:10px}
+.sheet .pr-h img{width:60px}.sheet .pr-h div{font-weight:800;font-size:14px;line-height:1.5}
+.sheet .pr-t{font-weight:900;font-size:20px;color:#0A1A52;margin:6px 0}
+.sheet .pr-p{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.sheet .pr-p img{width:113px;height:151px;object-fit:cover;border:1px solid #999}
+.sheet .pr-p .n{font-weight:900;font-size:19px}.sheet .pr-p .r{font-weight:800;font-size:14px;color:#444}
+.sheet table.pr{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 10px}
+.sheet table.pr th{background:#0A1A52;color:#fff;padding:5px;font-weight:800}
+.sheet table.pr td{border:1px solid #bbb;padding:4px 6px;vertical-align:top;line-height:1.6}
+.sheet table.pr td.k{background:#F3EEDF;font-weight:800;width:28%}
+.sheet .pr-s{font-weight:900;font-size:16px;color:#0A1A52;margin-top:10px}
+.sheet .pr-f{margin-top:14px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:4px}
+.sv2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.sv2 .tl{flex:0 1 auto;padding:9px 18px}
+#lst .sv2{margin-bottom:10px}#lst .sv2 .tl{flex:1}
 @media screen and (min-width:960px){
  .app{max-width:1200px}
  .wrap{padding:22px 26px 0}
@@ -264,7 +260,8 @@ details[open] summary:after{content:"▴"}
 
   <div id="lst" class="card hide">
    <div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b id="lstT"></b><small id="lstS"></small></div></div>
-   <button class="tl wide" onclick="printList_()"><span>🖨</span>طباعة / حفظ PDF</button>
+   <div class="sv2"><button class="tl" onclick="printList_('pdf')"><span>⇩</span>حفظ PDF</button><button class="tl" onclick="printList_('img')"><span>▦</span>حفظ صورة</button></div>
+   <div class="msg" id="msg6"></div>
    <div class="res" id="lstR"></div>
   </div>
 
@@ -282,7 +279,7 @@ details[open] summary:after{content:"▴"}
     <div class="nm" id="nm"></div>
     <div class="rk" id="rk"></div>
    </div>
-   <div class="acts"><button class="tl" onclick="printP_()"><span>🖨</span>طباعة الصحيفة</button></div>
+   <div class="acts sv2"><button class="tl" onclick="printP_('pdf')"><span>⇩</span>حفظ PDF</button><button class="tl" onclick="printP_('img')"><span>▦</span>حفظ صورة</button><div class="msg" id="pmsg" style="flex-basis:100%;margin-top:6px"></div></div>
    <div id="main"><div id="grid"></div><div id="secs"></div></div>
    <div id="sub" class="hide"></div>
    <div class="foot">تُغلق البيانات تلقائيًا بعد 3 دقائق</div>
@@ -321,7 +318,7 @@ details[open] summary:after{content:"▴"}
   <button class="btn sclose" onclick="scanClose_()">إغلاق</button>
  </div>
 
- <div id="printArea"></div>
+ <div id="sheetBox"></div>
  <input type="file" id="fx" class="hide" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
  <input type="file" id="fp" class="hide" multiple>
  <input type="file" id="fr" class="hide">
@@ -330,6 +327,8 @@ details[open] summary:after{content:"▴"}
 <script src="lib/xlsx.mini.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/jsqr.js"></script>
+<script src="lib/htmltoimage.js"></script>
+<script src="lib/jspdf.js"></script>
 <script>
 'use strict';
 var $=function(i){return document.getElementById(i)};
@@ -446,7 +445,7 @@ function person_(id){
   return {ok:true,p:{serial:ser_(r[0]),name:r[1],rank:r[2],fields:fields,sections:sections,photo:(DATA.photos||{})[id]||''}};
 }
 function showP_(p){
-  show('view');
+  show('view');$('pmsg').textContent='';
   $('nm').textContent=p.name;$('rk').textContent=p.rank;$('sn2').textContent=p.serial;
   if(p.photo){$('ph').src=p.photo;$('phw').style.display='';$('noph').style.display='none';}else{$('ph').removeAttribute('src');$('phw').style.display='none';$('noph').style.display='flex';}
   var ORDER=['رقم الشرطة','الجهة والعمل المسند','تاريخ الميلاد','السن','تاريخ التعيين','مدة الخدمة','الرقم القومي','رقم التليفون','العنوان'];
@@ -766,7 +765,7 @@ function renderDash_(){
 }
 var CUR_LIST='';
 function openList_(k,noPush){
-  if(!DATA)return;buildLists_();var d=DEF.filter(function(x){return x[1]===k;})[0];if(!d)return;
+  if(!DATA)return;$('msg6').textContent='';buildLists_();var d=DEF.filter(function(x){return x[1]===k;})[0];if(!d)return;
   CUR_LIST=k;var it=LISTS[k]||[],pm=pmap_();
   $('lstT').textContent=d[2]+' ('+it.length+')';$('lstS').textContent='بتاريخ '+fmt_(today_());
   $('lstR').innerHTML=it.length?it.map(function(x){var r=pm[x.id]||[];return '<button class="rs" onclick="openP_(\''+x.id+'\')"><span class="badge">'+esc(x.id)+'</span><span class="tx"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(x.det?' · '+esc(x.det):'')+'</small></span><span class="ar">‹</span></button>';}).join(''):'<div class="empty2">لا يوجد</div>';
@@ -776,12 +775,39 @@ function openList_(k,noPush){
 /* ================= الطباعة ================= */
 var LOGO_SRC=function(){var i=document.querySelector('.logo img');return i?i.src:'';};
 function prHead_(){return '<div class="pr-h"><img src="'+LOGO_SRC()+'"><div>وزارة الداخلية<br>قطاع الأمن المركزي<br>قطاع الشهيد الرائد / أحمد عبد الفتاح — قسم شئون الأفراد</div></div>';}
-function doPrint_(html){$('printArea').innerHTML=html;setTimeout(function(){window.print();},150);}
-function printList_(){var d=DEF.filter(function(x){return x[1]===CUR_LIST;})[0],it=LISTS[CUR_LIST]||[],pm=pmap_();
+var BUSY=false;
+function doPrint_(html,kind,name,msgId){
+  if(BUSY)return;BUSY=true;var M=$(msgId);if(M)M.textContent='جارٍ تجهيز الملف...';
+  var box=$('sheetBox');box.innerHTML='<div class="sheet" id="sheet">'+html+'</div>';var el=$('sheet');
+  var imgs=[].slice.call(el.querySelectorAll('img')).map(function(i){return i.complete?0:new Promise(function(ok){i.onload=i.onerror=ok;});});
+  Promise.all(imgs).then(function(){return document.fonts?document.fonts.ready:0;}).then(function(){
+    var top0=el.getBoundingClientRect().top,cand=[].slice.call(el.querySelectorAll('tr,.pr-s,.pr-p,.pr-f')).map(function(x){return x.getBoundingClientRect().top-top0;});
+    var H=el.offsetHeight;
+    return htmlToImage.toCanvas(el,{pixelRatio:2,backgroundColor:'#ffffff',width:794,height:H}).then(function(cv){return {cv:cv,cand:cand,H:H};});
+  }).then(function(o){
+    var cv=o.cv,k=cv.width/794;
+    if(kind==='img'){return new Promise(function(ok){cv.toBlob(function(bl){ok(new File([bl],name+'.jpg',{type:'image/jpeg'}));},'image/jpeg',0.92);});}
+    var pageH=794*297/210,cuts=[0],st=0,TOP=30;
+    while(o.H-st>pageH-(st?TOP:0)){var lim=st+pageH-(st?TOP:0),best=-1;o.cand.forEach(function(c){if(c>st+120&&c<=lim&&c>best)best=c;});if(best<0)best=lim;cuts.push(best);st=best;}
+    cuts.push(o.H);
+    var pdf=new jspdf.jsPDF({orientation:'p',unit:'mm',format:'a4'});
+    for(var i=0;i<cuts.length-1;i++){
+      var y0=cuts[i],y1=cuts[i+1],off=i?TOP:0,pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.round(pageH*k);
+      var g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);
+      g.drawImage(cv,0,Math.round(y0*k),cv.width,Math.round((y1-y0)*k),0,Math.round(off*k),cv.width,Math.round((y1-y0)*k));
+      if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297);
+    }
+    return new File([pdf.output('blob')],name+'.pdf',{type:'application/pdf'});
+  }).then(function(f){dl_(f);if(M)M.textContent='تم حفظ الملف في التنزيلات: '+f.name;})
+  .catch(function(){if(M)M.textContent='حدثت مشكلة أثناء تجهيز الملف، حاول مرة أخرى.';})
+  .then(function(){BUSY=false;box.innerHTML='';});
+}
+function fname_(t){return String(t).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_').slice(0,80);}
+function printList_(kind){var d=DEF.filter(function(x){return x[1]===CUR_LIST;})[0],it=LISTS[CUR_LIST]||[],pm=pmap_();
   var h=prHead_()+'<div class="pr-t">'+esc(d?d[2]:'')+' — '+it.length+'</div><table class="pr"><tr><th>م</th><th>المسلسل</th><th>الاسم</th><th>الرتبة</th><th>التفاصيل</th></tr>';
   it.forEach(function(x,i){var r=pm[x.id]||[];h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.id)+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(x.det)+'</td></tr>';});
-  h+='</table><div class="pr-f">طُبع بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h);}
-function printP_(){if(!P)return;var p=P;
+  h+='</table><div class="pr-f">بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h,kind,fname_((d?d[2]:'لستة')+'_'+fmt_(new Date()).replace(/\//g,'-')),'msg6');}
+function printP_(kind){if(!P)return;var p=P;
   var h=prHead_()+'<div class="pr-t">صحيفة بيانات فرد</div><div class="pr-p">'+(p.photo?'<img src="'+p.photo+'">':'')+'<div><div class="n">'+esc(p.name)+'</div><div class="r">'+esc(p.rank)+' — المسلسل '+esc(p.serial)+'</div>'+($('rib').textContent?'<div class="r">'+esc($('rib').textContent)+'</div>':'')+($('rib2').textContent?'<div class="r">'+esc($('rib2').textContent)+'</div>':'')+'</div></div>';
   h+='<table class="pr">';(p.fields||[]).forEach(function(f){h+='<tr><td class="k">'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>';});h+='</table>';
   (p.sections||[]).forEach(function(s){var cols=[];s.head.forEach(function(k,i){if(String(k).trim())cols.push(i);});
@@ -789,7 +815,7 @@ function printP_(){if(!P)return;var p=P;
     if(!s.rows.length){h+='<div style="font-size:9.5pt;color:#666;margin-bottom:8px">لا توجد بيانات مسجلة</div>';return;}
     h+='<table class="pr"><tr><th>م</th>'+cols.map(function(i){return '<th>'+esc(s.head[i])+'</th>';}).join('')+'</tr>';
     order_(s).forEach(function(ri,n){var r=s.rows[ri];h+='<tr><td>'+(n+1)+'</td>'+cols.map(function(i){return '<td>'+esc(r[i])+'</td>';}).join('')+'</tr>';});h+='</table>';});
-  h+='<div class="pr-f">طُبع بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h);}
+  h+='<div class="pr-f">بتاريخ '+fmt_(new Date())+'</div>';doPrint_(h,kind,fname_('صحيفة_'+p.serial+'_'+p.name),'pmsg');}
 
 /* ================= تصدير Excel والصور ================= */
 function exportXl_(){

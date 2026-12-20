@@ -243,6 +243,8 @@ details[open] summary:after{content:"▴"}
 .sbox{font-size:15px}
 .updbox{background:#FBF9F3;border:1px dashed var(--gold);border-radius:12px;padding:10px}
 .updbox .sv2 .tl{flex:1;font-size:13px;padding:8px 10px}
+.rib2.bl{color:#fff;background:linear-gradient(90deg,#1565B0,#3FA3E8,#1565B0);border-color:#E9CF7A}
+#dsum>.dt2:first-child{grid-column:1/-1;justify-content:center}
 </style>
 </head>
 <body>
@@ -421,7 +423,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='14';
+var VER='15';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -534,7 +536,7 @@ function showP_(p){
     p.sections=(p.sections||[]).filter(function(s){if(String(s.title).trim()!=='الشارات')return true;
       var iT=-1;s.head.forEach(function(k,i){if(String(k).trim()==='نص الشريط')iT=i;});
       s.rows.forEach(function(r){var t=String(iT>=0?r[iT]:'').trim();if(t&&tx.indexOf(t)<0)tx.push(t);});return false;});
-    if(tx.length){rb.textContent=tx.join(' • ');rb.className='rib2';}
+    if(tx.length){rb.textContent=tx.join(' • ');rb.className='rib2'+(tx.every(function(t){return /ضباط/.test(t);})?' bl':'');}
   })();
   P=p;renderTiles_();showMain_();bump_();
 }
@@ -832,7 +834,7 @@ function buildLists_(){
       if(d>=six){var k=ser_(r[0]);cnt[k]=(cnt[k]||0)+1;}});
     Object.keys(cnt).forEach(function(k){if(cnt[k]>=3)add('penR',k,cnt[k]+' جزاءات في آخر سنة');});}
   var bg=sheet_('الشارات');
-  if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(pm[ser_(r[0])])add('badge',r[0],iX>=0?r[iX]:'');});}
+  if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var t=String(iX>=0?r[iX]:'').trim();add(/ضباط/.test(t)?'off':'badge',r[0],t);});}
   var iBd=DATA.main.head.indexOf('تاريخ الميلاد');
   if(iBd>=0)DATA.main.rows.forEach(function(r){var b=pdmy_(r[iBd]);if(!b)return;var s60=new Date(b.getFullYear()+60,b.getMonth(),b.getDate());
     var dd=(s60-T)/864e5;if(dd<=365)add('ret',r[0],(dd<0?'بلغ 60 سنة في ':'يبلغ 60 سنة في ')+fmt_(s60));});
@@ -843,7 +845,7 @@ var ALLD=['tot','all','إجمالي الأفراد','#0A1A52'];
 function def_(k){return k==='all'?ALLD:DEF.filter(function(x){return x[1]===k;})[0];}
 var DEF=[
  ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
- ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],
+ ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],
  ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){

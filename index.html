@@ -245,6 +245,7 @@ details[open] summary:after{content:"▴"}
 .updbox .sv2 .tl{flex:1;font-size:13px;padding:8px 10px}
 .rib2.bl{color:#fff;background:linear-gradient(90deg,#1565B0,#3FA3E8,#1565B0);border-color:#E9CF7A}
 #dsum>.dt2:first-child{grid-column:1/-1;justify-content:center}
+#dsum>.dt2:last-child:nth-child(even){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -423,7 +424,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='15';
+var VER='16';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -502,9 +503,11 @@ function person_(id){
   var fields=[];for(var j=3;j<M.head.length;j++)if(String(M.head[j]).trim())fields.push([M.head[j],r[j]]);
   var today=new Date();today.setHours(0,0,0,0);
   var sections=DATA.sheets.map(function(s,si){
-    var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[];
+    var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[],nt=isNtd_(s.title),iX=head.indexOf('تاريخ التنفيذ');
+    if(iTo<0)iTo=head.indexOf('تاريخ العودة');
     var rows=[];s.rows.forEach(function(x,k){if(ser_(x[0])!==id)return;ix.push(k);var y=x.slice(1);while(y.length<head.length)y.push('');
-      if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);y[iS]=(!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي';}rows.push(y);});
+      if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);if(nt){var b=iX>=0?pdmy_(y[iX]):null;y[iS]=(b&&b>today)?'لم يبدأ':((!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي');}
+        else y[iS]=(!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي';}rows.push(y);});
     return {title:s.title,head:head,rows:rows,si:si,ix:ix};});
   var hb=M.head.indexOf('تاريخ الميلاد'),ha=M.head.indexOf('تاريخ التعيين');
   var bd=hb>=0?pdmy_(r[hb]):null,ad=ha>=0?pdmy_(r[ha]):null;
@@ -540,14 +543,19 @@ function showP_(p){
   })();
   P=p;renderTiles_();showMain_();bump_();
 }
-var AC={'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
+function isNtd_(t){return /^الانتداب/.test(String(t).trim());}
+var AC={'الانتدابات':['#0E7C86','#E2F3F4','⇄'],'الانتداب الداخلي':['#0E7C86','#E2F3F4','⇄'],'الانتداب الخارجي':['#0E5E86','#E2EEF4','✈'],'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
+function r_(r,i){return i>=0?(r[i]||''):'';}
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
-function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;return {d:di,p:pi,s:si,x:xi>=0};}
+function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;var ti=-1;s.head.forEach(function(k,i){if(String(k).trim()==='إلى')ti=i;});if(ti>=0)pi=ti;return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
 function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return pd_(s.rows[b][c.d])-pd_(s.rows[a][c.d]);});}
 function renderTiles_(){
   var h='<div class="tiles">';
-  (P.sections||[]).forEach(function(s,i){var a=ac_(s.title),n=s.rows.length;
+  var gi=[],gd=false;(P.sections||[]).forEach(function(s,i){if(isNtd_(s.title))gi.push(i);});
+  (P.sections||[]).forEach(function(s,i){if(isNtd_(s.title)){if(gd)return;gd=true;var a=ac_('الانتدابات'),n=0,cur=0;gi.forEach(function(j){var t=P.sections[j],c=cols_(t);n+=t.rows.length;t.rows.forEach(function(r){if(c.s>=0&&String(r[c.s]).trim()==='ساري')cur++;});});
+      h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'grp\',0)"><span class="ic">'+a[2]+'</span><span class="tt"><b>الانتدابات</b><small>'+(cur?'منتدب حاليًا':(n?'داخلي وخارجي':'لا توجد بيانات مسجلة'))+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';return;}
+    var a=ac_(s.title),n=s.rows.length;
     var sub=n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][cols_(s).d]||'—')):'لا توجد بيانات مسجلة';
     h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'sec\','+i+')"><span class="ic">'+a[2]+'</span><span class="tt"><b>'+esc(s.title)+'</b><small>'+sub+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';});
   $('secs').innerHTML=((P.sections||[]).length?'<div class="lbl4"><span>السجلات</span></div>':'')+h+'</div>';
@@ -564,6 +572,11 @@ function showMain_(){$('sub').classList.add('hide');$('sub').innerHTML='';$('mai
 function render_(st){
   if(!P)return;
   if(!st||st.v==='main'){showMain_();window.scrollTo(0,0);return;}
+  if(st.v==='grp'){var h='<div class="bar"><button class="back" onclick="back_()">› رجوع</button><div class="bt"><b>الانتدابات</b><small>'+esc(P.name)+'</small></div></div><div class="tiles">';
+    (P.sections||[]).forEach(function(s,i){if(!isNtd_(s.title))return;var a=ac_(s.title),n=s.rows.length,c=cols_(s),cur=s.rows.filter(function(r){return c.s>=0&&String(r[c.s]).trim()==='ساري';})[0];
+      var sub=cur?('منتدب حاليًا إلى '+esc(r_(cur,c.p))):(n?('آخر تسجيل: '+esc(s.rows[order_(s)[0]][c.d]||'—')):'لا توجد بيانات مسجلة');
+      h+='<button class="tile'+(n?'':' zero')+'" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'sec\','+i+')"><span class="ic">'+a[2]+'</span><span class="tt"><b>'+esc(String(s.title).replace('الانتداب ',''))+'</b><small>'+sub+'</small></span><span class="cn">'+n+'</span><span class="ar">‹</span></button>';});
+    $('sub').innerHTML=h+'</div>';$('main').classList.add('hide');$('sub').classList.remove('hide');try{$('sub').scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}bump_();return;}
   var s=P.sections[st.i];if(!s){showMain_();return;}
   var a=ac_(s.title),c=cols_(s),h='';
   if(st.v==='sec'){
@@ -833,6 +846,9 @@ function buildLists_(){
       if(d>=m0)add('penM',r[0],fmt_(d)+(iW>=0?' · '+r[iW]:''));
       if(d>=six){var k=ser_(r[0]);cnt[k]=(cnt[k]||0)+1;}});
     Object.keys(cnt).forEach(function(k){if(cnt[k]>=3)add('penR',k,cnt[k]+' جزاءات في آخر سنة');});}
+  DATA.sheets.forEach(function(sh){if(!isNtd_(sh.title))return;var h5=sh.head,iX=h5.indexOf('تاريخ التنفيذ'),iR=h5.indexOf('تاريخ العودة'),iT=h5.indexOf('إلى'),seen={};
+    sh.rows.forEach(function(r){var id=ser_(r[0]);if(!pm[id]||seen[id])return;var to=String(iT>=0?r[iT]:'');if(/الشهيد/.test(to))return;var b=iX>=0?pdmy_(r[iX]):null,e=iR>=0?pdmy_(r[iR]):null;
+      if(b&&b<=T&&(!e||e>=T)){seen[id]=1;add('ntd',r[0],to+(iR>=0&&r[iR]?' — حتى '+r[iR]:''));}});});
   var bg=sheet_('الشارات');
   if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var t=String(iX>=0?r[iX]:'').trim();add(/ضباط/.test(t)?'off':'badge',r[0],t);});}
   var iBd=DATA.main.head.indexOf('تاريخ الميلاد');
@@ -845,7 +861,7 @@ var ALLD=['tot','all','إجمالي الأفراد','#0A1A52'];
 function def_(k){return k==='all'?ALLD:DEF.filter(function(x){return x[1]===k;})[0];}
 var DEF=[
  ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
- ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],
+ ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],['sum','ntd','منتدب حاليًا خارج القطاع','#0E7C86','#E2F3F4','⇄'],
  ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){

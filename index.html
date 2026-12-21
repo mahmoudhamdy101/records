@@ -424,7 +424,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='18';
+var VER='19';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -504,7 +504,7 @@ function person_(id){
   var today=new Date();today.setHours(0,0,0,0);
   var sections=DATA.sheets.map(function(s,si){
     var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[],nt=isNtd_(s.title),iX=head.indexOf('تاريخ التنفيذ');
-    if(iTo<0)iTo=head.indexOf('تاريخ العودة');
+    if(iTo<0)iTo=head.indexOf('تاريخ العودة');if(iTo<0)iTo=head.indexOf('تاريخ انتهاء الرخصة');
     var rows=[];s.rows.forEach(function(x,k){if(ser_(x[0])!==id)return;ix.push(k);var y=x.slice(1);while(y.length<head.length)y.push('');
       if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);if(nt){var b=iX>=0?pdmy_(y[iX]):null;y[iS]=(b&&b>today)?'لم يبدأ':((!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي');}
         else y[iS]=(!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي';}rows.push(y);});
@@ -544,10 +544,10 @@ function showP_(p){
   P=p;renderTiles_();showMain_();bump_();
 }
 function isNtd_(t){return /^الانتداب/.test(String(t).trim());}
-var AC={'الانتدابات':['#0E7C86','#E2F3F4','⇄'],'الانتداب الداخلي':['#0E7C86','#E2F3F4','⇄'],'الانتداب الخارجي':['#0E5E86','#E2EEF4','✈'],'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
+var AC={'السائقين':['#3D5A80','#E6EEF6','⛟'],'الانتدابات':['#0E7C86','#E2F3F4','⇄'],'الانتداب الداخلي':['#0E7C86','#E2F3F4','⇄'],'الانتداب الخارجي':['#0E5E86','#E2EEF4','✈'],'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
 function r_(r,i){return i>=0?(r[i]||''):'';}
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
-function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;var ti=-1;s.head.forEach(function(k,i){if(String(k).trim()==='إلى')ti=i;});if(ti>=0)pi=ti;return {d:di,p:pi,s:si,x:xi>=0};}
+function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;var ti=-1;s.head.forEach(function(k,i){if(String(k).trim()==='إلى')ti=i;});if(ti>=0)pi=ti;var le=s.head.indexOf('تاريخ انتهاء الرخصة');if(le>=0){di=le;pi=-2;}return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
 function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return pd_(s.rows[b][c.d])-pd_(s.rows[a][c.d]);});}
 function renderTiles_(){
@@ -587,7 +587,7 @@ function render_(st){
     else{h+='<div class="list">';var ord=order_(s);
       ord.forEach(function(ri,k){var r=s.rows[ri];var stt='';
         if(c.s>=0){var on=String(r[c.s]).trim()==='ساري';stt='<span class="st '+(on?'on':'off')+'">'+esc(r[c.s])+'</span>';}
-        h+='<button class="it" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'item\','+st.i+','+ri+')"><span class="no">'+(ord.length-k)+'</span><span class="tx"><b>'+esc(c.p>=0?(c.x?String(r[c.p]).split(' - ')[0]:r[c.p]):'')+'</b><small>'+(c.d>=0?esc(r[c.d]):'')+stt+'</small></span><span class="ar">‹</span></button>';});
+        h+='<button class="it" style="--ac:'+a[0]+';--acb:'+a[1]+'" onclick="go_(\'item\','+st.i+','+ri+')"><span class="no">'+(ord.length-k)+'</span><span class="tx"><b>'+(c.p===-2?'رخصة القيادة':esc(c.p>=0?(c.x?String(r[c.p]).split(' - ')[0]:r[c.p]):''))+'</b><small>'+(c.p===-2?'تنتهي ':'')+(c.d>=0?esc(r[c.d]):'')+stt+'</small></span><span class="ar">‹</span></button>';});
       h+='</div>';}
   }else{
     var r=s.rows[st.j];if(!r){showMain_();return;}
@@ -850,6 +850,8 @@ function buildLists_(){
   DATA.sheets.forEach(function(sh){if(!isNtd_(sh.title))return;var h5=sh.head,iX=h5.indexOf('تاريخ التنفيذ'),iR=h5.indexOf('تاريخ العودة'),iT=h5.indexOf('إلى'),seen={};
     sh.rows.forEach(function(r){var id=ser_(r[0]);if(!pm[id]||seen[id])return;var to=String(iT>=0?r[iT]:'');if(/الشهيد/.test(to))return;var b=iX>=0?pdmy_(r[iX]):null,e=iR>=0?pdmy_(r[iR]):null;
       if(b&&b<=T&&(!e||e>=T)){seen[id]=1;add('ntd',r[0],to+(iR>=0&&r[iR]?' — حتى '+r[iR]:''));}});});
+  var dv=sheet_('السائقين');if(dv){var iE=dv.head.indexOf('تاريخ انتهاء الرخصة');dv.rows.forEach(function(r){if(!pm[ser_(r[0])]||iE<0)return;var e=pdmy_(r[iE]);if(!e)return;var dd=Math.round((e-T)/864e5);
+    if(dd<0)add('lic',r[0],'انتهت الرخصة في '+r[iE]);else if(dd<=60)add('lic',r[0],'تنتهي الرخصة '+r[iE]+' (بعد '+dd+' يوم)');});}
   var bg=sheet_('الشارات');
   if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var t=String(iX>=0?r[iX]:'').trim();add(/ضباط/.test(t)?'off':'badge',r[0],t);});}
   var iBd=DATA.main.head.indexOf('تاريخ الميلاد');
@@ -864,7 +866,7 @@ var DEF=[
  ['sum','ntd','منتدب حاليًا خارج القطاع','#0E7C86','#E2F3F4','⇄'],
  ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
  ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],
- ['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
+ ['alr','lic','رخصة قيادة منتهية أو تنتهي خلال 60 يومًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
@@ -959,11 +961,13 @@ function exportXl_(){
 function dl_(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);}
 
 /* ================= الإضافة والحذف من الموبايل ================= */
-var FORM=null;
+var FORM=null,CHOICES={'الحالة الاجتماعية':['أعزب','متزوج','متزوج ويعول']};
 function toISO_(v){var m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):'';}
 function formOpen_(cfg){
   FORM=cfg;$('addT').textContent=cfg.title;$('addS').textContent=cfg.sub||'';$('msg5').textContent='';
   var h='';cfg.fields.forEach(function(f,n){var isD=f.type==='date',long=f.type==='long',v=f.val==null?'':String(f.val);
+    var CH=CHOICES[String(f.label).trim()];
+    if(CH&&!isD){h+='<div class="addrow"><label>'+esc(f.label)+'</label><select class="sbox" data-n="'+n+'"><option value=""></option>'+CH.concat(CH.indexOf(v)<0&&v?[v]:[]).map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select></div>';return;}
     h+='<div class="addrow"><label>'+esc(f.label)+'</label>'+(isD?'<input class="sbox" type="date" data-n="'+n+'" data-d="1" value="'+esc(toISO_(v)).replace(/—/,'')+'">'+(v&&!toISO_(v)?'<small class="shint">القيمة الحالية: '+esc(v)+'</small>':''):
       (long?'<textarea class="sbox" data-n="'+n+'">'+(v?esc(v):'')+'</textarea>':'<input class="sbox" data-n="'+n+'" value="'+(v?esc(v).replace(/"/g,'&quot;'):'')+'"'+(f.num?' inputmode="numeric"':'')+'>'))+'</div>';});
   if(cfg.photo)h+='<div class="addrow"><label>الصورة</label><input class="sbox" type="file" accept="image/*" id="fPh"><small class="shint">اختر صورة من المعرض أو التقط صورة بالكاميرا.</small></div>';

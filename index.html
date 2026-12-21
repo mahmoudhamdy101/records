@@ -246,6 +246,10 @@ details[open] summary:after{content:"▴"}
 .rib2.bl{color:#fff;background:linear-gradient(90deg,#1565B0,#3FA3E8,#1565B0);border-color:#E9CF7A}
 #dsum>.dt2:first-child{grid-column:1/-1;justify-content:center}
 #dsum>.dt2:last-child:nth-child(even){grid-column:1/-1}
+.grid .f{justify-content:center}
+.grid .f .fs{display:inline-block;white-space:nowrap;margin-top:5px;font-style:normal;font-weight:800;font-size:11.5px;color:#8C6A1C;background:#FBF4DF;border-radius:999px;padding:2px 10px}
+.grid .f .emp{font-style:normal;font-weight:700;font-size:12.5px;color:#B0A688}
+#dalr>.dt2:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -424,7 +428,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='19';
+var VER='20';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -525,9 +529,18 @@ function showP_(p){
   var HM=['رقم الشرطة','الجهة والعمل المسند'],hm='';HM.forEach(function(k){if(map[k]!==undefined&&String(map[k]).trim())hm+='<div><small>'+esc(k)+'</small><b'+(/رقم/.test(k)?' class="num"':'')+'>'+esc(map[k])+'</b></div>';});
   $('hm').innerHTML=hm;keys=keys.filter(function(k){return HM.indexOf(k)<0||!String(map[k]||'').trim();});
   var g='<div class="grid">';
-  keys.forEach(function(k){var v=map[k],num=/رقم|تاريخ/.test(k),wide=/عنوان|ملاحظ/.test(k)||String(v||'').length>26;
-    var val=esc(v);if(/تليفون|موبايل/.test(k)&&v)val='<a href="tel:'+String(v).replace(/\D/g,'')+'">'+esc(v)+'</a>';
-    g+='<div class="f'+(wide?' wide':'')+'"><span>'+esc(k)+'</span><b'+(num?' class="num"':'')+'>'+val+'</b></div>';});
+  var SUBK={'تاريخ الميلاد':'السن','تاريخ التعيين':'مدة الخدمة'},SUBL={'السن':'السن','مدة الخدمة':'الخدمة'},WIDE={'الرقم القومي':1,'العنوان':1},
+      PREF=['تاريخ الميلاد','تاريخ التعيين','الرقم القومي','رقم التليفون','الحالة الاجتماعية','العنوان'],used={};
+  var ks=PREF.filter(function(k){return keys.indexOf(k)>=0;}).concat(keys.filter(function(k){return PREF.indexOf(k)<0&&['السن','مدة الخدمة'].indexOf(k)<0;}));
+  var cell=function(k){var v=map[k],num=/رقم|تاريخ/.test(k),wide=WIDE[k]||/عنوان|ملاحظ/.test(k)||String(v||'').length>26;
+    var val=String(v==null?'':v).trim()?esc(v):'<i class="emp">غير مسجل</i>';if(/تليفون|موبايل/.test(k)&&String(v||'').trim())val='<a href="tel:'+String(v).replace(/\D/g,'')+'">'+esc(v)+'</a>';
+    var sk=SUBK[k],sub=(sk&&keys.indexOf(sk)>=0&&String(map[sk]||'').trim())?'<em class="fs">'+esc(SUBL[sk])+': '+esc(map[sk])+'</em>':'';
+    return {w:wide,h:'<div class="f'+(wide?' wide':'')+'"><span>'+esc(k)+'</span><b'+(num?' class="num"':'')+'>'+val+'</b>'+sub+'</div>'};};
+  var cells=ks.map(cell),q=[];cells.forEach(function(c){if(c.w)q.push(c);else q.push(c);});
+  // pair narrow cells so no box is left alone
+  var out=[],pend=null;cells.forEach(function(c){if(c.w){out.push(c.h);}else if(pend){out.push(pend.h,c.h);pend=null;}else pend=c;});
+  if(pend)out.push(pend.h.replace('class="f"','class="f wide"'));
+  g+=out.join('');
   $('grid').innerHTML=g+'</div>';
   (function(){var rb=$('rib');rb.className='rib hide';rb.textContent='';
     var lw=null;(p.sections||[]).forEach(function(s){if(String(s.title).trim()==='العمل الخفيف')lw=s;});
@@ -850,7 +863,7 @@ function buildLists_(){
   DATA.sheets.forEach(function(sh){if(!isNtd_(sh.title))return;var h5=sh.head,iX=h5.indexOf('تاريخ التنفيذ'),iR=h5.indexOf('تاريخ العودة'),iT=h5.indexOf('إلى'),seen={};
     sh.rows.forEach(function(r){var id=ser_(r[0]);if(!pm[id]||seen[id])return;var to=String(iT>=0?r[iT]:'');if(/الشهيد/.test(to))return;var b=iX>=0?pdmy_(r[iX]):null,e=iR>=0?pdmy_(r[iR]):null;
       if(b&&b<=T&&(!e||e>=T)){seen[id]=1;add('ntd',r[0],to+(iR>=0&&r[iR]?' — حتى '+r[iR]:''));}});});
-  var dv=sheet_('السائقين');if(dv){var iE=dv.head.indexOf('تاريخ انتهاء الرخصة');dv.rows.forEach(function(r){if(!pm[ser_(r[0])]||iE<0)return;var e=pdmy_(r[iE]);if(!e)return;var dd=Math.round((e-T)/864e5);
+  var dv=sheet_('السائقين');if(dv){var iE=dv.head.indexOf('تاريخ انتهاء الرخصة'),sd={};dv.rows.forEach(function(r){var id=ser_(r[0]);if(pm[id]&&!sd[id]){sd[id]=1;add('drv',r[0],iE>=0&&r[iE]?'الرخصة حتى '+r[iE]:'');}});dv.rows.forEach(function(r){if(!pm[ser_(r[0])]||iE<0)return;var e=pdmy_(r[iE]);if(!e)return;var dd=Math.round((e-T)/864e5);
     if(dd<0)add('lic',r[0],'انتهت الرخصة في '+r[iE]);else if(dd<=60)add('lic',r[0],'تنتهي الرخصة '+r[iE]+' (بعد '+dd+' يوم)');});}
   var bg=sheet_('الشارات');
   if(bg){var h4=bg.head,iX=h4.indexOf('نص الشريط');bg.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var t=String(iX>=0?r[iX]:'').trim();add(/ضباط/.test(t)?'off':'badge',r[0],t);});}
@@ -865,8 +878,8 @@ function def_(k){return k==='all'?ALLD:DEF.filter(function(x){return x[1]===k;})
 var DEF=[
  ['sum','ntd','منتدب حاليًا خارج القطاع','#0E7C86','#E2F3F4','⇄'],
  ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
- ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],
- ['alr','lic','رخصة قيادة منتهية أو تنتهي خلال 60 يومًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
+ ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],['sum','drv','السائقين','#3D5A80','#E6EEF6','🚗'],
+ ['alr','lic','رخص قيادة منتهية أو تنتهي قريبًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';

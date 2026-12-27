@@ -250,6 +250,19 @@ details[open] summary:after{content:"▴"}
 .grid .f .fs{display:inline-block;white-space:nowrap;margin-top:5px;font-style:normal;font-weight:800;font-size:11.5px;color:#8C6A1C;background:#FBF4DF;border-radius:999px;padding:2px 10px}
 .grid .f .emp{font-style:normal;font-weight:700;font-size:12.5px;color:#B0A688}
 #dalr>.dt2:last-child:nth-child(odd){grid-column:1/-1}
+.oldw{margin-top:14px;text-align:center}.oldw summary{cursor:pointer;font-weight:800;font-size:12.5px;color:#8C6A1C;list-style:none}.oldw .btn{margin-top:8px}
+.lnk{display:block;margin:12px auto 0;background:none;border:0;color:#1F3A9E;font:inherit;font-weight:800;font-size:13px;text-decoration:underline;cursor:pointer}
+.netb{background:#FFF3D6;border:1px solid #E8C773;color:#6B4E00;border-radius:12px;padding:9px 12px;font-weight:800;font-size:12.5px;text-align:center;margin:0 0 10px}
+.syncp{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#0A1A52;color:#fff;border:1.5px solid #C9A646;border-radius:999px;padding:8px 16px;font-weight:800;font-size:12.5px;max-width:92vw;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.syncp.ok{background:#1B7A3A;border-color:#9BD7AE}.syncp.err{background:#8A1C1C;border-color:#F0B4B4}
+.ulist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.urow{display:flex;align-items:center;gap:8px;background:#FBF9F3;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.urow.off{opacity:.6}.urow .ui{flex:1;min-width:0}.urow b{display:block;font-weight:900;color:var(--navy)}.urow small{font-weight:700;font-size:11.5px;color:#6B6450}
+.urow .tl{padding:6px 12px;font-size:12.5px}.urow .tl.red{background:#fff;color:#B3121A;border-color:#E9A9A9}
+.ubox{border-top:1px solid var(--line);padding-top:12px}.ut{font-weight:900;color:var(--navy);margin-bottom:8px}
+.uchk{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:10px 2px}
+.llist{display:flex;flex-direction:column;gap:6px}.lrow{background:#FBF9F3;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.lrow b{color:var(--navy)}.lrow span{font-weight:800;color:#8C6A1C;font-size:12.5px}.lrow small{display:block;font-size:11.5px;color:#6B6450;font-weight:700}.lrow p{margin:4px 0 0;font-size:12px;color:#333;word-break:break-word}
 /* ===== desktop premium layout ===== */
 @media screen and (min-width:960px){
  body{background:linear-gradient(180deg,#081440 0,#0A1A52 210px,#F3EEE2 210px,#F7F3EA 100%)}
@@ -336,14 +349,21 @@ details[open] summary:after{content:"▴"}
  <div class="flag"><i></i><i></i><i></i></div>
  <div class="wrap">
   <div class="title">سجلات الأفراد</div>
+  <div id="netb" class="netb hide"></div>
 
   <!-- أول مرة: مفيش بيانات على الجهاز -->
   <div id="setup" class="card hide">
-   <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)">تجهيز التطبيق على هذا الجهاز</div>
-   <div class="shint" style="margin-top:6px">لا توجد بيانات على هذا الجهاز. اختر طريقة الإضافة:</div>
-   <button class="btn" onclick="impStart_('admin')">أنا المدير — استيراد من ملف Excel</button>
-   <button class="btn ghost" onclick="impStart_('viewer')">مستخدم — فتح ملف تحديث</button>
-   <div class="shint" style="margin-top:12px">البيانات تُحفظ على هذا الجهاز فقط ومشفرة بكلمة السر، ولا تحتاج إلى إنترنت.</div>
+   <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)">الدخول إلى سجلات الأفراد</div>
+   <div class="shint" style="margin-top:6px">أدخل كلمة السر الخاصة بك التي أعطاها لك المدير.</div>
+   <input class="sbox pw" id="opw" type="password" autocomplete="current-password" placeholder="كلمة السر" style="margin-top:10px">
+   <button class="btn" id="ogo" onclick="firstLogin_()">دخول</button>
+   <div class="spin" id="ospin"></div>
+   <div class="msg" id="omsg"></div>
+   <details class="oldw"><summary>طرق أخرى (بدون إنترنت)</summary>
+    <button class="btn ghost" onclick="impStart_('admin')">أنا المدير — استيراد من ملف Excel</button>
+    <button class="btn ghost" onclick="impStart_('viewer')">مستخدم — فتح ملف تحديث</button>
+   </details>
+   <div class="foot" id="verS"></div>
   </div>
 
   <!-- الاستيراد -->
@@ -379,6 +399,7 @@ details[open] summary:after{content:"▴"}
    <button class="btn" id="go">فتح البيانات</button>
    <div class="spin" id="spin"></div>
    <div class="msg" id="msg"></div>
+   <button class="lnk hide" id="toOnl" onclick="show('setup')">الدخول بحساب أونلاين جديد</button>
    <div class="foot" id="verL"></div>
   </div>
 
@@ -429,12 +450,16 @@ details[open] summary:after{content:"▴"}
     <button class="mi" onclick="menuClose_();scan_()">▣ مسح كارت بالكاميرا</button>
     <button class="mi adm" onclick="newP_()">＋ إضافة فرد جديد</button>
     <button class="mi adm" onclick="newSec_()">＋ إضافة قسم جديد (مثل: الغياب)</button>
-    <button class="mi adm" onclick="impStart_('admin',true)">⇪ استيراد ملف Excel جديد</button>
-    <button class="mi adm" onclick="exportXl_()">⇣ تصدير ملف Excel (والصور بداخله) إلى الكمبيوتر</button>
-    <button class="mi adm" onclick="sendUpd_()">⇧ إرسال ملف تحديث (للمستخدمين أو نسخة احتياطية)</button>
+    <button class="mi onlo" onclick="refreshNow_()">⟳ تحديث البيانات من الخادم الآن</button>
+    <button class="mi boss onlo" onclick="usrOpen_()">👥 المستخدمين وكلمات السر</button>
+    <button class="mi boss onlo" onclick="logOpen_()">🗒 سجل التعديلات (مين عدّل إيه)</button>
+    <button class="mi boss offo" onclick="onlOpen_()">☁ تشغيل البرنامج أونلاين</button>
+    <button class="mi boss" onclick="impStart_('admin',true)" id="impB">⇪ استيراد ملف Excel جديد</button>
+    <button class="mi boss" onclick="exportXl_()">⇣ تصدير ملف Excel (والصور بداخله) إلى الكمبيوتر</button>
+    <button class="mi boss offo" onclick="sendUpd_()">⇧ إرسال ملف تحديث (للمستخدمين أو نسخة احتياطية)</button>
     <div id="updBox" class="updbox hide"><div class="sv2"><button class="tl" onclick="shareUpd_()"><span>⇪</span>مشاركة (واتساب)</button><button class="tl" onclick="dlUpd_()"><span>⇩</span>حفظ في التنزيلات</button></div><div class="shint">الملف مشفر بكلمة السر، ويمكن إرساله على واتساب.</div><div class="msg" id="updMsg"></div></div>
-    <button class="mi" onclick="impStart_('viewer',true)">⇩ فتح ملف تحديث جديد</button>
-    <button class="mi adm" onclick="chPw_()">⚿ تغيير كلمة السر</button>
+    <button class="mi offo" onclick="impStart_('viewer',true)">⇩ فتح ملف تحديث جديد</button>
+    <button class="mi" id="chpwB" onclick="chPw_()">⚿ تغيير كلمة السر</button>
     <button class="mi" onclick="lock_()">🔒 قفل الآن</button>
     <button class="mi red" onclick="wipe_()">✕ حذف كل البيانات من هذا الجهاز</button>
    </div>
@@ -442,11 +467,42 @@ details[open] summary:after{content:"▴"}
   </div>
 
   <div id="chpw" class="card hide">
-   <div class="bar"><button class="back" onclick="chPwClose_()">› رجوع</button><div class="bt"><b>تغيير كلمة السر</b><small>بعد التغيير أرسل ملف تحديث جديد للمستخدمين</small></div></div>
+   <div class="bar"><button class="back" onclick="chPwClose_()">› رجوع</button><div class="bt"><b>تغيير كلمة السر</b><small id="chpwS">بعد التغيير أرسل ملف تحديث جديد للمستخدمين</small></div></div>
+   <input class="sbox pw hide" id="np0" type="password" autocomplete="current-password" placeholder="كلمة السر الحالية" style="margin-bottom:8px">
    <input class="sbox pw" id="np1" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة">
    <input class="sbox pw" id="np2" type="password" autocomplete="new-password" placeholder="أعد كتابتها" style="margin-top:8px">
    <button class="btn" onclick="chPwSave_()">حفظ كلمة السر</button>
    <div class="msg" id="msg4"></div>
+  </div>
+
+  <div id="onl" class="card hide">
+   <div class="bar"><button class="back" onclick="menu_()">› رجوع</button><div class="bt"><b>تشغيل البرنامج أونلاين</b><small>مرة واحدة فقط من جهاز المدير</small></div></div>
+   <div class="shint" style="text-align:right;line-height:1.9">سيتم رفع كل البيانات والصور الموجودة على هذا الجهاز إلى الخادم، وبعدها أي تعديل يظهر عند كل المستخدمين. اختر كلمة سر المدير على الخادم (يمكن أن تكون نفس كلمة السر الحالية).</div>
+   <input class="sbox" id="onlN" placeholder="اسم المدير" value="المدير" style="margin-top:8px">
+   <input class="sbox pw" id="onlP1" type="password" autocomplete="new-password" placeholder="كلمة سر المدير" style="margin-top:8px">
+   <input class="sbox pw" id="onlP2" type="password" autocomplete="new-password" placeholder="أعد كتابتها" style="margin-top:8px">
+   <button class="btn" id="onlGo" onclick="onlGo_()">تشغيل أونلاين ورفع البيانات</button>
+   <div class="spin" id="onlSpin"></div>
+   <div class="msg" id="onlMsg"></div>
+  </div>
+
+  <div id="usr" class="card hide">
+   <div class="bar"><button class="back" onclick="menu_()">› رجوع</button><div class="bt"><b>المستخدمين وكلمات السر</b><small>كل شخص له كلمة سر خاصة</small></div></div>
+   <div id="usrL" class="ulist"></div>
+   <div class="ubox">
+    <div class="ut" id="usrT">إضافة مستخدم جديد</div>
+    <input class="sbox" id="usrN" placeholder="الاسم (مثل: أحمد — المكتب)">
+    <select class="sbox" id="usrR" style="margin-top:8px"><option value="viewer">مشاهد — يشوف البيانات فقط</option><option value="editor">معدّل — يضيف ويعدّل ويمسح</option><option value="admin">مدير — كل الصلاحيات</option></select>
+    <input class="sbox pw" id="usrP" type="text" autocomplete="off" placeholder="كلمة السر (6 حروف أو أرقام على الأقل)" style="margin-top:8px">
+    <label class="uchk"><input type="checkbox" id="usrA" checked> الحساب مفعّل</label>
+    <div class="sv2"><button class="tl" onclick="usrSave_()">حفظ</button><button class="tl ghost" onclick="usrForm_(null)">جديد</button></div>
+    <div class="msg" id="usrM"></div>
+   </div>
+  </div>
+
+  <div id="logs" class="card hide">
+   <div class="bar"><button class="back" onclick="menu_()">› رجوع</button><div class="bt"><b>سجل التعديلات</b><small>آخر 200 عملية</small></div></div>
+   <div id="logL" class="llist"></div>
   </div>
  </div>
 
@@ -459,6 +515,7 @@ details[open] summary:after{content:"▴"}
  </div>
 
  <div id="sheetBox"></div>
+ <div id="sync" class="syncp hide"></div>
  <input type="file" id="fx" class="hide" multiple>
  <input type="file" id="fp" class="hide" multiple>
  <input type="file" id="fr" class="hide">
@@ -477,7 +534,7 @@ var DATA=null, PASS=null, META=null, timer=null, P=null, VIEWID='';
 var LOCK_MIN=3, MAX_TRY=3, BLOCK_MIN=30;
 
 function esc(t){var d=document.createElement('div');d.textContent=(t===''||t==null)?'—':t;return d.innerHTML;}
-function show(id){['setup','imp','login','srch','view','menu','chpw','dash','lst','addf'].forEach(function(x){$(x).classList.toggle('hide',!(x===id||(id==='srch'&&x==='dash')));});window.scrollTo(0,0);}
+function show(id){['setup','imp','login','srch','view','menu','chpw','dash','lst','addf','onl','usr','logs'].forEach(function(x){$(x).classList.toggle('hide',!(x===id||(id==='srch'&&x==='dash')));});window.scrollTo(0,0);}
 function norm_(t){return String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
   .replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));}).replace(/\s+/g,'').toLowerCase();}
 function ser_(v){return String(v==null?'':v).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));}).replace(/\.0+$/,'').trim();}
@@ -501,7 +558,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='22';
+var VER='23';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -509,11 +566,11 @@ if('serviceWorker' in navigator){
 }
 var UPD_READY=false;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-$('sn').textContent=PID||'—';$('verL').textContent='إصدار البرنامج '+VER;
+$('sn').textContent=PID||'—';$('verL').textContent='إصدار البرنامج '+VER;$('verS').textContent='إصدار البرنامج '+VER;
 if(!PID){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='الدخول إلى البحث';document.title='البحث — سجلات الأفراد';}
 function boot_(){kget_('meta').then(function(m){META=m||null;
   if(!META){show('setup');return;}
-  show('login');setTimeout(function(){$('pw').focus();},50);
+  show('login');$('toOnl').classList.toggle('hide',META.mode==='online');setTimeout(function(){$('pw').focus();},50);
 }).catch(function(){show('setup');$('msg').textContent='';});}
 boot_();
 
@@ -526,6 +583,7 @@ function open_(){
   if(left){$('msg').textContent='الصفحة مغلقة مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد '+Math.ceil(left/60000)+' دقيقة.';return;}
   var p=$('pw').value;if(!p){$('msg').textContent='أدخل كلمة السر.';return;}
   $('go').disabled=true;$('spin').style.display='block';$('msg').textContent='';
+  if(isOn_()){onLogin_(p,'msg').then(function(){localStorage.removeItem('rv2_try');$('pw').value='';done_();afterUnlock_();},function(e){done_();$('pw').value='';if(e&&e.bad)badTry_('msg');else $('msg').textContent=(e&&e.msg)||'تعذر الدخول.';});return;}
   kget_('box').then(function(box){return dec_(box,p);}).then(function(d){
     localStorage.removeItem('rv2_try');DATA=d;PASS=p;$('pw').value='';done_();afterUnlock_();
   }).catch(function(){
@@ -535,6 +593,9 @@ function open_(){
     $('pw').focus();
   });
 }
+function badTry_(mid){var n=(+localStorage.getItem('rv2_try')||0)+1;
+  if(n>=MAX_TRY){localStorage.setItem('rv2_block',Date.now()+BLOCK_MIN*60000);localStorage.removeItem('rv2_try');$(mid).textContent='تم إغلاق الصفحة لمدة '+BLOCK_MIN+' دقيقة.';}
+  else{localStorage.setItem('rv2_try',n);$(mid).textContent='كلمة السر غير صحيحة. المحاولات المتبقية: '+(MAX_TRY-n)+'.';}}
 function done_(){$('go').disabled=false;$('spin').style.display='none';}
 function afterUnlock_(){
   bump_();
@@ -546,7 +607,7 @@ function bump_(){clearTimeout(timer);timer=setTimeout(lock_,LOCK_MIN*60000);}
 ['click','keydown','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,function(){if(DATA)bump_();},{passive:true});});
 var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(DATA&&hiddenAt&&Date.now()-hiddenAt>LOCK_MIN*60000)lock_();});
 function lock_(){
-  clearTimeout(timer);scanClose_();DATA=null;PASS=null;P=null;
+  clearTimeout(timer);scanClose_();DATA=null;PASS=null;P=null;TOKEN=null;OFFLINE=false;netb_();
   $('ph').removeAttribute('src');$('grid').innerHTML='';$('hm').innerHTML='';$('secs').innerHTML='';$('sub').innerHTML='';$('nm').textContent='';$('res').innerHTML='';$('q').value='';
   showMain_();if(!META){show('setup');return;}show('login');setTimeout(function(){$('pw').focus();},50);
 }
@@ -713,9 +774,12 @@ function scanClose_(){clearInterval(scanLoop);scanLoop=null;if(stream){stream.ge
 
 /* ================= القائمة ================= */
 function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';$('msg3').style.color='';$('updBox').classList.add('hide');prepUpd_();
-  var adm=META&&META.role==='admin';[].forEach.call(document.querySelectorAll('.mi.adm'),function(b){b.classList.toggle('hide',!adm);});
-  var ls=+localStorage.getItem('rv2_lastsend')||0,old=adm&&(Date.now()-ls>7*864e5);
-  $('minfo').textContent='آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
+  var adm=isAdm_(),boss=isBoss_(),on=isOn_();
+  [].forEach.call(document.querySelectorAll('#menu .mi'),function(b){var c=b.classList,h=false;if(c.contains('adm')&&!adm)h=true;if(c.contains('boss')&&!boss)h=true;if(c.contains('onlo')&&!on)h=true;if(c.contains('offo')&&on)h=true;
+    if(b.id==='chpwB')h=on?OFFLINE:!adm;c.toggle('hide',h);});
+  $('impB').innerHTML=on?'⇪ رفع ملف Excel إلى الخادم (يستبدل كل البيانات)':'⇪ استيراد ملف Excel جديد';
+  var ls=+localStorage.getItem('rv2_lastsend')||0,old=!on&&adm&&(Date.now()-ls>7*864e5);
+  $('minfo').textContent=(on?((META.name||'')+' · '+({admin:'مدير',editor:'معدّل',viewer:'مشاهد'}[META.role]||'')+' · '):'')+'آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
   if(old)$('msg3').textContent='تذكير: مر أكثر من أسبوع دون نسخة احتياطية. اضغط «إرسال ملف تحديث» واحفظه لديك.';}
 function menuClose_(){showSearch_();}
 var UPD=null;
@@ -736,11 +800,13 @@ function dlUpd_(){
   try{var f=new File([UPD],updNm_('.rec'),{type:'application/octet-stream'});dl_(f);localStorage.setItem('rv2_lastsend',Date.now());
     updMsg_('تم حفظ ملف التحديث في مجلد التنزيلات (Download).',true);}catch(e){updMsg_('تعذر الحفظ: '+e.message);}
 }
-function chPw_(){show('chpw');$('np1').value='';$('np2').value='';$('msg4').textContent='';}
+function chPw_(){show('chpw');$('np0').value='';$('np1').value='';$('np2').value='';$('msg4').textContent='';$('np0').classList.toggle('hide',!isOn_());$('chpwS').textContent=isOn_()?'كلمة السر الخاصة بك أنت فقط':'بعد التغيير أرسل ملف تحديث جديد للمستخدمين';}
 function chPwClose_(){menu_();}
 function chPwSave_(){var a=$('np1').value,b=$('np2').value;
   if(a.length<6){$('msg4').textContent='يجب أن تكون كلمة السر 6 حروف أو أرقام على الأقل.';return;}
   if(a!==b){$('msg4').textContent='كلمتا السر غير متطابقتين.';return;}
+  if(isOn_()){$('msg4').textContent='جارٍ الحفظ…';api_('myPass',{old:$('np0').value,password:a}).then(function(r){if(!r.ok){$('msg4').textContent=r.msg;return;}
+     PASS=a;return save_().then(function(){menu_();$('msg3').style.color='#1B7A3A';$('msg3').textContent='تم تغيير كلمة السر. استخدم الجديدة من المرة القادمة على كل أجهزتك.';});},function(){$('msg4').textContent='لا يوجد اتصال بالإنترنت.';});return;}
   enc_(DATA,a).then(function(box){return kset_('box',box);}).then(function(){PASS=a;$('msg4').textContent='';menu_();$('msg3').textContent='تم تغيير كلمة السر. أرسل ملف تحديث جديد للمستخدمين وأبلغهم بكلمة السر الجديدة.';});}
 function wipe_(){if(!confirm('سيتم حذف جميع البيانات من هذا الجهاز نهائيًا. هل أنت متأكد؟'))return;
   Promise.all([kdel_('box'),kdel_('meta')]).then(function(){META=null;lock_();});}
@@ -867,14 +933,17 @@ function impSave_(){
   var obj={main:p.main,sheets:p.sheets,photos:photos,built:built,pend:{add:[],del:[]}};
   if(IMP.fromMenu&&DATA&&DATA.pend){mergePend_(obj,DATA.pend);(obj.pend.ph||[]).forEach(function(k){if(DATA.photos&&DATA.photos[k])obj.photos[k]=DATA.photos[k];});}
   $('spin2').style.display='block';$('impGo').disabled=true;
-  enc_(obj,pw).then(function(box){return kset_('box',box);}).then(function(){META={role:'admin',at:Date.now()};return kset_('meta',META);})
-  .then(function(){$('spin2').style.display='none';$('impGo').disabled=false;DATA=obj;PASS=pw;VIEWID=IMP.fromMenu?'':PID;afterUnlock_();if(IMP.fromMenu){menu_();$('msg3').textContent='تم استيراد البيانات. أرسل ملف تحديث للمستخدمين.';}})
+  enc_(obj,pw).then(function(box){return kset_('box',box);}).then(function(){if(!isOn_())META={role:'admin',at:Date.now()};return kset_('meta',META);})
+  .then(function(){$('spin2').style.display='none';$('impGo').disabled=false;DATA=obj;PASS=pw;VIEWID=IMP.fromMenu?'':PID;
+    if(IMP.fromMenu&&isOn_()&&TOKEN){menu_();$('msg3').textContent='جارٍ رفع البيانات إلى الخادم…';return uploadAll_(function(t){$('msg3').textContent=t;}).then(function(){$('msg3').style.color='#1B7A3A';$('msg3').textContent='تم رفع البيانات إلى الخادم. التعديل يظهر عند كل المستخدمين.';},function(e){$('msg3').textContent=(e&&e.msg)||'تعذر الرفع إلى الخادم.';});}
+    afterUnlock_();if(IMP.fromMenu){menu_();$('msg3').textContent='تم استيراد البيانات. أرسل ملف تحديث للمستخدمين.';}})
   .catch(function(){$('spin2').style.display='none';$('impGo').disabled=false;$('msg2').textContent='حدثت مشكلة أثناء الحفظ، حاول مرة أخرى.';});
 }
 
 
 /* ================= أدوات التواريخ والحسابات ================= */
-function isAdm_(){return !!(META&&META.role==='admin');}
+function isAdm_(){if(!META)return false;if(META.mode==='online')return !OFFLINE&&(META.role==='admin'||META.role==='editor');return META.role==='admin';}
+function isBoss_(){return !!(META&&META.role==='admin'&&!(META.mode==='online'&&OFFLINE));}
 function today_(){var t=new Date();t.setHours(0,0,0,0);return t;}
 function fmt_(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
 function ymd_(a,b){var y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;if(m<0){y--;m+=12;}
@@ -1069,7 +1138,7 @@ function formSave_(){if(!FORM)return;var vals=formVals_(),ph=$('fPh')&&$('fPh').
   if(ph){$('msg5').textContent='جارٍ تجهيز الصورة...';shrink_(ph).then(go);}else go('');}
 function formDel_(){if(FORM&&FORM.onDelete)FORM.onDelete();}
 function pend_(){DATA.pend=DATA.pend||{add:[],del:[],edit:[],ph:[],sheets:[]};['add','del','edit','ph','sheets'].forEach(function(k){DATA.pend[k]=DATA.pend[k]||[];});return DATA.pend;}
-function afterChange_(id,secIdx){return save_().then(function(){FORM=null;
+function afterChange_(id,secIdx){return save_().then(function(){FORM=null;push_();
   if(id&&person_(id).ok){var r=person_(id);showP_(r.p);try{history.replaceState({v:'main'},'');}catch(e){}if(secIdx!=null)go_('sec',secIdx);}
   else showSearch_();});}
 function srcRow_(s,j){return {src:DATA.sheets[s.si],k:s.ix[j]};}
@@ -1106,7 +1175,7 @@ function editP_(){
    onDelete:function(){if(!confirm('سيتم حذف '+row[1]+' وكل تسجيلاته (الجزاءات والإجازات وغيرها) وصورته من التطبيق. هل أنت متأكد؟'))return;
      var pd=pend_();M.rows.splice(k,1);pd.del.push({t:M.title,row:row.slice()});
      DATA.sheets.forEach(function(sh){sh.rows=sh.rows.filter(function(r){if(ser_(r[0])!==id)return true;pd.del.push({t:sh.title,row:r.slice()});return false;});});
-     if(DATA.photos)delete DATA.photos[id];afterChange_(null);}});
+     if(DATA.photos)delete DATA.photos[id];pd.delPh=(pd.delPh||[]).concat([id]);afterChange_(null);}});
 }
 function syncNames_(id,mrow){DATA.sheets.forEach(function(sh){sh.rows.forEach(function(r){if(ser_(r[0])!==id)return;if(sh.head[1]==='')r[1]=mrow[1];if(sh.head[2]==='')r[2]=mrow[2];});});}
 function newP_(){
@@ -1128,7 +1197,7 @@ function newSec_(){
      if(t===DATA.main.title||DATA.sheets.some(function(x){return x.title===t;}))throw 'يوجد قسم بهذا الاسم بالفعل.';
      var cols=String(v[1]||'').split(/[،,]/).map(function(x){return x.trim();}).filter(function(x){return x;});if(!cols.length)throw 'أدخل خانة واحدة على الأقل.';
      var head=['المسلسل','',''].concat(cols);DATA.sheets.push({title:t,head:head,rows:[]});pend_().sheets.push({t:t,head:head});
-     return save_().then(function(){FORM=null;menu_();$('msg3').textContent='تمت إضافة قسم «'+t+'». سيظهر في صفحة كل فرد، ويمكنك الإضافة إليه من هناك.';});}});
+     return save_().then(function(){FORM=null;push_();menu_();$('msg3').textContent='تمت إضافة قسم «'+t+'». سيظهر في صفحة كل فرد، ويمكنك الإضافة إليه من هناك.';});}});
 }
 function save_(){return enc_(DATA,PASS).then(function(box){return kset_('box',box);});}
 function delRow_(i,j){
@@ -1155,6 +1224,155 @@ function mergePend_(obj,pend){
     s.rows.forEach(function(r,n){if(ix<0&&rkey_(r,full)===k)ix=n;});if(ix>=0){s.rows.splice(ix,1);keep.del.push(d);}});
   obj.pend=keep;
 }
+
+
+/* ================= التشغيل أونلاين (الخادم) ================= */
+var API_DEF='https://script.google.com/macros/s/AKfycbxO7KHdkquMlfmvyHXIf50-Qy6g0UNXvCHSI1d59H7A7LiqyNjghNfIykAwyH4zVbZJyg/exec';
+var API=(function(){try{var q=new URLSearchParams(location.search).get('api');if(q&&/^(https:\/\/script\.google\.com\/|http:\/\/localhost:)/.test(q))localStorage.setItem('rv2_api',q);return localStorage.getItem('rv2_api')||API_DEF;}catch(e){return API_DEF;}})();
+var TOKEN=null,OFFLINE=false,SYNCING=false,USR_EDIT=null;
+function isOn_(){return !!(META&&META.mode==='online');}
+function api_(action,body,tmo){body=body||{};body.action=action;if(TOKEN&&!body.token)body.token=TOKEN;
+  var ctl=('AbortController' in window)?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},tmo||30000);
+  return fetch(API,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',signal:ctl?ctl.signal:undefined})
+   .then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json();})
+   .catch(function(){clearTimeout(t);var x=new Error('net');x.net=true;throw x;});}
+function setTxt_(id,t){if(id&&$(id))$(id).textContent=t;}
+function sync_(t,kind){var s=$('sync');clearTimeout(sync_.t);if(!t){s.classList.add('hide');return;}s.textContent=t;s.className='syncp '+(kind||'');if(kind==='ok')sync_.t=setTimeout(function(){s.classList.add('hide');},2500);}
+function netb_(){var b=$('netb');if(!b)return;var on=!!(DATA&&isOn_()&&OFFLINE);b.classList.toggle('hide',!on);
+  if(on)b.textContent='بدون إنترنت — تعرض آخر نسخة محفوظة ('+(DATA.built||'—')+'). التعديل غير متاح حتى يعود الاتصال.';}
+function wipeLocal_(){return Promise.all([kdel_('box'),kdel_('meta')]).then(function(){META=null;});}
+function emptyPend_(){return {add:[],del:[],edit:[],ph:[],sheets:[],delPh:[]};}
+function hasPend_(){var p=DATA&&DATA.pend;return !!(p&&['add','del','edit','ph','sheets','delPh'].some(function(k){return p[k]&&p[k].length;}));}
+
+function onLogin_(p,mid){
+  return api_('login',{password:p}).then(function(r){
+    if(!r.ok){
+      if(r.code==='bad')return kget_('box').then(function(box){if(!box)throw {bad:true};
+        return dec_(box,p).then(function(){return wipeLocal_().then(function(){throw {msg:'كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.'};});},function(){throw {bad:true};});});
+      throw {msg:r.msg};}
+    TOKEN=r.token;OFFLINE=false;META={mode:'online',role:r.role,name:r.name,at:Date.now()};
+    return kget_('box').then(function(box){return box?dec_(box,p).catch(function(){return null;}):null;}).then(function(old){return pullApply_(old,p,mid);});
+  },function(e){
+    if(!e||!e.net)throw e;
+    return kget_('box').then(function(box){if(!box||!isOn_())throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};
+      return dec_(box,p).then(function(d){DATA=d;PASS=p;OFFLINE=true;netb_();},function(){throw {bad:true};});});
+  });
+}
+function firstLogin_(){
+  var left=blockLeft_();if(left){$('omsg').textContent='الصفحة مغلقة مؤقتًا بسبب محاولات خاطئة. حاول بعد '+Math.ceil(left/60000)+' دقيقة.';return;}
+  var p=$('opw').value;if(!p){$('omsg').textContent='أدخل كلمة السر.';return;}
+  var keep=META;META={mode:'online'};$('ogo').disabled=true;$('ospin').style.display='block';$('omsg').textContent='';
+  onLogin_(p,'omsg').then(function(){localStorage.removeItem('rv2_try');$('opw').value='';$('ogo').disabled=false;$('ospin').style.display='none';VIEWID=PID;afterUnlock_();},
+   function(e){META=keep;$('ogo').disabled=false;$('ospin').style.display='none';$('opw').value='';if(e&&e.bad)badTry_('omsg');else $('omsg').textContent=(e&&e.msg)||'تعذر الدخول.';});
+}
+function pullApply_(old,p,mid){
+  setTxt_(mid,'جارٍ تحميل البيانات…');
+  return api_('pull',{},90000).then(function(r){if(!r.ok)throw {msg:r.msg,code:r.code};
+    var photos=(old&&old.photos)||{},phst=(old&&old.phst)||{};
+    var d={main:r.main,sheets:r.sheets,photos:{},phst:{},built:r.at,ver:r.ver,pend:emptyPend_()};
+    var need=[];Object.keys(r.ph||{}).forEach(function(id){if(photos[id]&&phst[id]===r.ph[id]){d.photos[id]=photos[id];d.phst[id]=r.ph[id];}else need.push(id);});
+    return fetchPhotos_(need,d,r.ph,mid).then(function(){DATA=d;PASS=p;if(r.role)META.role=r.role;META.ver=r.ver;setTxt_(mid,'');return save_().then(function(){return kset_('meta',META);});});
+  });
+}
+function fetchPhotos_(need,d,idx,mid){var i=0,B=20;
+  function next(){if(i>=need.length)return Promise.resolve();var ids=need.slice(i,i+B);setTxt_(mid,'جارٍ تحميل الصور '+Math.min(i+B,need.length)+' من '+need.length+'…');
+    return api_('photos',{ids:ids},90000).then(function(r){if(r.ok)Object.keys(r.photos||{}).forEach(function(id){if(r.photos[id]){d.photos[id]=r.photos[id];d.phst[id]=idx[id];}});i+=B;return next();});}
+  return next();}
+function relogin_(){if(!PASS)return Promise.reject({});return api_('login',{password:PASS}).then(function(r){
+  if(r.ok){TOKEN=r.token;META.role=r.role;META.name=r.name;if(OFFLINE){OFFLINE=false;netb_();redraw_();}return true;}
+  if(r.code==='bad'){var m='تم تغيير كلمة السر أو إيقاف هذا الحساب. ادخل بكلمة السر الجديدة.';lock_();$('msg').textContent=m;}
+  throw {msg:r.msg};});}
+function push_(){
+  if(!isOn_()||!DATA||!hasPend_())return Promise.resolve();
+  if(OFFLINE||!TOKEN){sync_('لم يتم الحفظ على الخادم بعد (لا يوجد اتصال). سيتم الحفظ تلقائيًا عند عودة الإنترنت.','err');return Promise.resolve();}
+  if(SYNCING)return Promise.resolve();SYNCING=true;
+  var pd=DATA.pend,snap=JSON.parse(JSON.stringify(pd)),photos={};(snap.ph||[]).forEach(function(id){if(DATA.photos&&DATA.photos[id])photos[id]=DATA.photos[id];});
+  sync_('جارٍ الحفظ على الخادم…','');
+  return api_('apply',{ops:{sheets:snap.sheets,add:snap.add,edit:snap.edit,del:snap.del},photos:photos,delPh:snap.delPh||[]},90000).then(function(r){
+    SYNCING=false;
+    if(!r.ok){if(r.code==='auth')return relogin_().then(push_);sync_(r.msg||'تعذر الحفظ على الخادم.','err');return;}
+    ['add','del','edit','sheets','delPh'].forEach(function(k){DATA.pend[k]=(DATA.pend[k]||[]).slice((snap[k]||[]).length);});
+    DATA.pend.ph=(DATA.pend.ph||[]).filter(function(id){return (snap.ph||[]).indexOf(id)<0;});
+    (snap.ph||[]).forEach(function(id){if(r.ph&&r.ph[id]){DATA.phst=DATA.phst||{};DATA.phst[id]=r.ph[id];}});
+    var mine=+DATA.ver||0;DATA.ver=r.ver;
+    return save_().then(function(){
+      if(r.conflicts&&r.conflicts.length){sync_('لم يتم حفظ بعض التعديلات: '+r.conflicts[0]+' تم تحميل أحدث نسخة.','err');return refresh_();}
+      sync_('تم الحفظ على الخادم ✓','ok');if(+r.ver>mine+1)return refresh_();});
+  },function(){SYNCING=false;OFFLINE=true;netb_();sync_('لم يتم الحفظ على الخادم بعد (لا يوجد اتصال). سيتم الحفظ تلقائيًا عند عودة الإنترنت.','err');});
+}
+function refresh_(){if(!DATA||!isOn_())return Promise.resolve();var cur=DATA;
+  return pullApply_(cur,PASS,null).then(redraw_,function(e){if(e&&e.code==='auth')return relogin_().then(refresh_);});}
+function redraw_(){if(!DATA)return;
+  if(!$('view').classList.contains('hide')&&P){var id=P.serial,r=person_(id),st=CUR_V;if(r.ok){showP_(r.p);if(st&&st.v!=='main'&&!$('sub').classList.contains('hide'))render_(st);}else showSearch_();}
+  else if(!$('srch').classList.contains('hide')){renderDash_();if($('q').value.trim().length>=2)doSearch_();}
+  else if(!$('lst').classList.contains('hide')&&CUR_LIST)openList_(CUR_LIST,true);}
+function bg_(){
+  if(!DATA||!isOn_()||document.hidden||FORM||SYNCING||BUSY)return;
+  var go=(!TOKEN||OFFLINE)?relogin_():Promise.resolve(true);
+  go.then(function(){if(hasPend_())return push_();
+    return api_('ver').then(function(r){if(!r.ok){if(r.code==='auth')return relogin_();return;}if(String(r.ver)!==String(DATA.ver))return refresh_();});
+  }).catch(function(e){if(e&&e.net&&!OFFLINE){OFFLINE=true;netb_();redraw_();}});
+}
+setInterval(bg_,40000);
+window.addEventListener('online',function(){setTimeout(bg_,1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(bg_,800);});
+function refreshNow_(){$('msg3').style.color='';$('msg3').textContent='جارٍ التحديث من الخادم…';
+  var go=(!TOKEN||OFFLINE)?relogin_():Promise.resolve();
+  go.then(function(){return hasPend_()?push_():null;}).then(refresh_).then(function(){menu_();$('msg3').style.color='#1B7A3A';$('msg3').textContent='تم تحديث البيانات من الخادم.';},
+   function(){$('msg3').textContent='لا يوجد اتصال بالإنترنت.';});}
+
+/* رفع كل البيانات (المدير) */
+function uploadAll_(prog){
+  prog=prog||function(){};prog('جارٍ رفع البيانات…');
+  return api_('replaceAll',{main:DATA.main,sheets:DATA.sheets},120000).then(function(r){if(!r.ok)throw {msg:r.msg};
+    var ids=Object.keys(DATA.photos||{}),i=0,B=12,ph={};
+    function next(){if(i>=ids.length)return Promise.resolve();var part={};ids.slice(i,i+B).forEach(function(id){part[id]=DATA.photos[id];});
+      prog('جارٍ رفع الصور '+Math.min(i+B,ids.length)+' من '+ids.length+'…');
+      return api_('putPhotos',{photos:part},120000).then(function(x){if(!x.ok)throw {msg:x.msg};ph=x.ph||ph;i+=B;return next();});}
+    return next().then(function(){return api_('ver');}).then(function(v){DATA.phst=ph;DATA.ver=v.ver;DATA.pend=emptyPend_();var d=new Date();DATA.built=fmt_(d);return save_();});
+  });
+}
+function onlOpen_(){show('onl');$('onlMsg').textContent='';$('onlP1').value='';$('onlP2').value='';$('onlGo').disabled=false;}
+function onlGo_(){
+  var a=$('onlP1').value,b=$('onlP2').value,nm=$('onlN').value.trim()||'المدير',m=function(t){$('onlMsg').textContent=t;};
+  if(a.length<6){m('كلمة السر 6 حروف أو أرقام على الأقل.');return;}if(a!==b){m('كلمتا السر غير متطابقتين.');return;}
+  $('onlGo').disabled=true;$('onlSpin').style.display='block';m('جارٍ الاتصال بالخادم…');
+  var end=function(t){$('onlGo').disabled=false;$('onlSpin').style.display='none';if(t)m(t);};
+  api_('status').then(function(s){
+    if(!s.ok)throw {msg:s.msg};
+    if(!s.hasUsers)return api_('setup',{password:a,name:nm}).then(function(r){if(!r.ok)throw {msg:r.msg};return r;});
+    return api_('login',{password:a}).then(function(r){if(!r.ok)throw {msg:'الخادم مُجهز بالفعل. اكتب كلمة سر المدير المسجلة على الخادم.'};if(r.role!=='admin')throw {msg:'كلمة السر دي ليست لحساب مدير.'};
+      r.ask=true;return r;});
+  }).then(function(r){TOKEN=r.token;var prev=META;META={mode:'online',role:'admin',name:r.name,at:Date.now()};PASS=a;
+    var up=(!r.ask||confirm('الخادم فيه بيانات بالفعل. هل تريد استبدالها ببيانات هذا الجهاز؟\n(اضغط «إلغاء» لتحميل بيانات الخادم بدلًا من ذلك)'));
+    return (up?uploadAll_(m):pullApply_(DATA,a,'onlMsg')).then(function(){return kset_('meta',META);}).then(function(){end('');menu_();$('msg3').style.color='#1B7A3A';
+      $('msg3').textContent='تم تشغيل البرنامج أونلاين. افتح «المستخدمين وكلمات السر» وأضف حساب المعدّل وحساب المشاهد.';},function(e){META=prev;TOKEN=null;throw e;});
+  }).catch(function(e){end((e&&e.net)?'لا يوجد اتصال بالخادم. تأكد من الإنترنت ومن خطوات تجهيز الخادم.':((e&&e.msg)||'حدثت مشكلة.'));});
+}
+
+/* المستخدمين */
+var ROLE_T={admin:'مدير',editor:'معدّل',viewer:'مشاهد'};
+function usrOpen_(){show('usr');usrForm_(null);usrLoad_();}
+function usrLoad_(){$('usrL').innerHTML='<div class="shint">جارٍ التحميل…</div>';
+  api_('users').then(function(r){if(!r.ok){$('usrL').innerHTML='<div class="msg">'+esc(r.msg)+'</div>';return;}USR_LIST=r.users;
+    $('usrL').innerHTML=r.users.map(function(u,i){return '<div class="urow'+(u.active?'':' off')+'"><div class="ui"><b>'+esc(u.name)+'</b><small>'+ROLE_T[u.role]+(u.active?'':' · موقوف')+' · آخر دخول: '+esc(u.last||'—')+'</small></div>'+
+      '<button class="tl" onclick="usrForm_('+i+')">تعديل</button>'+(u.name===META.name?'':'<button class="tl red" onclick="usrDel_('+i+')">حذف</button>')+'</div>';}).join('');
+  },function(){$('usrL').innerHTML='<div class="msg">لا يوجد اتصال بالإنترنت.</div>';});}
+var USR_LIST=[];
+function usrForm_(i){var u=i==null?null:USR_LIST[i];USR_EDIT=u?u.name:null;$('usrT').textContent=u?('تعديل: '+u.name):'إضافة مستخدم جديد';
+  $('usrN').value=u?u.name:'';$('usrR').value=u?u.role:'viewer';$('usrP').value='';$('usrP').placeholder=u?'كلمة سر جديدة (اتركها فاضية لو مش هتغيرها)':'كلمة السر (6 حروف أو أرقام على الأقل)';$('usrA').checked=u?u.active:true;$('usrM').textContent='';}
+function usrSave_(){var b={name:$('usrN').value.trim(),oldName:USR_EDIT||'',role:$('usrR').value,password:$('usrP').value.trim(),active:$('usrA').checked};
+  $('usrM').style.color='';$('usrM').textContent='جارٍ الحفظ…';
+  api_('userSave',b).then(function(r){if(!r.ok){$('usrM').textContent=r.msg;return;}
+    var self=USR_EDIT&&USR_EDIT===META.name;if(self){META.name=b.name;if(b.password){PASS=b.password;save_();}kset_('meta',META);}
+    usrForm_(null);$('usrM').style.color='#1B7A3A';$('usrM').textContent='تم الحفظ.'+(b.password?' أبلغ صاحب الحساب بكلمة السر.':'');usrLoad_();},
+   function(){$('usrM').textContent='لا يوجد اتصال بالإنترنت.';});}
+function usrDel_(i){var u=USR_LIST[i];if(!u||!confirm('حذف حساب «'+u.name+'»؟ لن يستطيع الدخول بعد ذلك.'))return;
+  api_('userDel',{name:u.name}).then(function(r){$('usrM').style.color=r.ok?'#1B7A3A':'';$('usrM').textContent=r.ok?'تم حذف الحساب.':r.msg;usrLoad_();},function(){$('usrM').textContent='لا يوجد اتصال بالإنترنت.';});}
+function logOpen_(){show('logs');$('logL').innerHTML='<div class="shint">جارٍ التحميل…</div>';
+  api_('log').then(function(r){if(!r.ok){$('logL').innerHTML='<div class="msg">'+esc(r.msg)+'</div>';return;}
+    $('logL').innerHTML=r.log.length?r.log.map(function(x){return '<div class="lrow"><div><b>'+esc(x[2])+'</b> <span>'+esc(x[1])+'</span></div><small>'+esc(x[0])+(x[3]?' · '+esc(x[3]):'')+(x[4]?' · المسلسل '+esc(x[4]):'')+'</small>'+(x[5]?'<p>'+esc(x[5])+'</p>':'')+'</div>';}).join(''):'<div class="shint">لا توجد عمليات بعد.</div>';
+  },function(){$('logL').innerHTML='<div class="msg">لا يوجد اتصال بالإنترنت.</div>';});}
 
 </script>
 </body>

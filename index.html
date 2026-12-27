@@ -263,6 +263,8 @@ details[open] summary:after{content:"▴"}
 .uchk{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:10px 2px}
 .llist{display:flex;flex-direction:column;gap:6px}.lrow{background:#FBF9F3;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .lrow b{color:var(--navy)}.lrow span{font-weight:800;color:#8C6A1C;font-size:12.5px}.lrow small{display:block;font-size:11.5px;color:#6B6450;font-weight:700}.lrow p{margin:4px 0 0;font-size:12px;color:#333;word-break:break-word}
+
+.lwr{display:flex;gap:8px;align-items:stretch}.lwr .rs{flex:1;min-width:0}.lwx{flex:none;align-self:center;height:40px;border:1px solid #E8711A;background:#FFF0E0;color:#B4500C;font:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:0 10px;cursor:pointer}.lwx.cf{background:#B3121A;border-color:#B3121A;color:#fff}
 /* ===== desktop premium layout ===== */
 @media screen and (min-width:960px){
  body{background:linear-gradient(180deg,#081440 0,#0A1A52 210px,#F3EEE2 210px,#F7F3EA 100%)}
@@ -589,7 +591,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='26';
+var VER='27';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -675,7 +677,8 @@ function person_(id){
     var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[],nt=isNtd_(s.title),iX=nX_(head);
     if(iTo<0)iTo=head.indexOf('تاريخ العودة');if(iTo<0)iTo=head.indexOf('تاريخ انتهاء الرخصة');
     var rows=[];s.rows.forEach(function(x,k){if(ser_(x[0])!==id)return;ix.push(k);var y=x.slice(1);while(y.length<head.length)y.push('');
-      if(nt&&iS>=0&&iTo<0){var b0=iX>=0?pdmy_(y[iX]):null;y[iS]=(b0&&b0>today)?'لم يبدأ':'ساري';}
+      if(s.title==='العمل الخفيف'&&iS>=0){y[iS]=String(y[iS]).trim()==='منتهي'?'منتهي':'ساري';}
+      else if(nt&&iS>=0&&iTo<0){var b0=iX>=0?pdmy_(y[iX]):null;y[iS]=(b0&&b0>today)?'لم يبدأ':'ساري';}
       else if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);if(nt){var b=iX>=0?pdmy_(y[iX]):null;y[iS]=(b&&b>today)?'لم يبدأ':((!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي');}
         else y[iS]=(!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي';}rows.push(y);});
     return {title:s.title,head:head,rows:rows,si:si,ix:ix};});
@@ -1020,11 +1023,14 @@ function buildLists_(){
   var T=today_(),pm=pmap_(),L={};
   function add(k,id,det){(L[k]=L[k]||[]).push({id:ser_(id),det:det||''});}
   var lw=sheet_('العمل الخفيف');
-  if(lw){var h=lw.head,iTo=h.indexOf('إلى تاريخ'),iT=h.indexOf('نوع العمل المسموح'),iF=h.indexOf('من تاريخ');
-    lw.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var to=iTo>=0?String(r[iTo]||'').trim():'',d=to?pdmy_(to):null,on=!to||(d&&d>=T);
-      if(!on)return;var med=iT>=0&&/السلاح/.test(String(r[iT]));
-      add('lw',r[0],(iT>=0?r[iT]:'')+(to?' · حتى '+to:''));if(med)add('med',r[0],'حتى '+(to||'غير محدد'));
-      if(d){var dd=Math.round((d-T)/864e5);if(dd<=14)add('lwEnd',r[0],'ينتهي '+to+' (بعد '+dd+' يوم)');}});}
+  if(lw){var h=lw.head,iTo=h.indexOf('إلى تاريخ'),iT=h.indexOf('نوع العمل المسموح'),iF=h.indexOf('من تاريخ'),iSt=h.indexOf('الحالة'),best={};
+    /* العمل الخفيف يفضل ظاهر لحد ما المدير يختار إنهاءه (الحالة = منتهي)، حتى لو المدة خلصت */
+    lw.rows.forEach(function(r,n){var id=ser_(r[0]);if(!pm[id])return;if(iSt>=0&&String(r[iSt]).trim()==='منتهي')return;
+      var f=iF>=0?(pdmy_(r[iF])||0):0;if(!best[id]||f>=best[id].f)best[id]={r:r,f:f};});
+    Object.keys(best).forEach(function(id){var r=best[id].r,to=iTo>=0?String(r[iTo]||'').trim():'',d=to?pdmy_(to):null,ex=d&&d<T;
+      var med=iT>=0&&/السلاح/.test(String(r[iT]));
+      add('lw',r[0],(iT>=0?r[iT]:'')+(to?(ex?' · انتهت المدة '+to:' · حتى '+to):''));if(med)add('med',r[0],to?(ex?'انتهت المدة '+to:'حتى '+to):'حتى غير محدد');
+      if(d){var dd=Math.round((d-T)/864e5);if(dd<=14)add('lwEnd',r[0],dd<0?'انتهت المدة '+to+' — في انتظار قرارك':'ينتهي '+to+' (بعد '+dd+' يوم)');}});}
   var sk=sheet_('الإجازات المرضية');
   if(sk){var h2=sk.head,iR=colIx_(h2,/الإبلاغ/),iB=colIx_(h2,/العودة/),iD=colIx_(h2,/التشخيص/);
     sk.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var st=iR>=0?allDates_(r[iR])[0]:null,bk=iB>=0?pdmy_(r[iB]):null;
@@ -1054,9 +1060,9 @@ var ALLD=['tot','all','إجمالي الأفراد','#0A1A52'];
 function def_(k){return k==='all'?ALLD:DEF.filter(function(x){return x[1]===k;})[0];}
 var DEF=[
  ['sum','ntd','منتدب حاليًا خارج القطاع','#0E7C86','#E2F3F4','⇄'],
- ['sum','lw','عمل خفيف ساري','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
+ ['sum','lw','العمل الخفيف','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
  ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],['sum','drv','السائقين','#3D5A80','#E6EEF6','🚗'],
- ['alr','lic','رخص قيادة منتهية أو تنتهي قريبًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف ينتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
+ ['alr','lic','رخص قيادة منتهية أو تنتهي قريبًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف انتهت مدته أو تنتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
@@ -1066,11 +1072,22 @@ function renderDash_(){
   $('dsum').innerHTML=a;$('dalr').innerHTML=b;
 }
 var CUR_LIST='';
+function canEndLw_(){return isBoss_()||(!!META&&META.mode!=='online'&&META.role==='admin');}
+function endLw_(btn,id){
+  if(!canEndLw_())return;
+  if(!btn.classList.contains('cf')){btn.classList.add('cf');btn.textContent='تأكيد؟';setTimeout(function(){if(btn.isConnected){btn.classList.remove('cf');btn.textContent='إنهاء';}},4000);return;}
+  var s=sheet_('العمل الخفيف');if(!s)return;var iS=s.head.indexOf('الحالة');
+  if(iS<0){s.head.push('الحالة');iS=s.head.length-1;}
+  var n=0;s.rows.forEach(function(r,k){if(ser_(r[0])!==id||String(r[iS]).trim()==='منتهي')return;var before=r.slice();while(r.length<s.head.length)r.push('');r[iS]='منتهي';pend_().edit.push({t:s.title,before:before,after:r.slice()});n++;});
+  if(!n)return;save_().then(function(){push_();openList_(CUR_LIST,true);$('msg6').textContent='تم إنهاء العمل الخفيف للفرد رقم '+id+'.';});}
 function openList_(k,noPush){
   if(!DATA)return;$('msg6').textContent='';buildLists_();var d=def_(k);if(!d)return;
   CUR_LIST=k;var it=LISTS[k]||[],pm=pmap_();
   $('lstT').textContent=d[2]+' ('+it.length+')';$('lstS').textContent='بتاريخ '+fmt_(today_());
-  $('lstR').innerHTML=it.length?it.map(function(x){var r=pm[x.id]||[];return '<button class="rs" onclick="openP_(\''+x.id+'\')"><span class="badge">'+esc(x.id)+'</span><span class="tx"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(x.det?' · '+esc(x.det):'')+'</small></span><span class="ar">‹</span></button>';}).join(''):'<div class="empty2">لا يوجد</div>';
+  var dec=canEndLw_()&&/^(lw|med|lwEnd)$/.test(k);
+  $('lstR').innerHTML=it.length?it.map(function(x){var r=pm[x.id]||[];var row='<button class="rs" onclick="openP_(\''+x.id+'\')"><span class="badge">'+esc(x.id)+'</span><span class="tx"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(x.det?' · '+esc(x.det):'')+'</small></span><span class="ar">‹</span></button>';
+    return dec?'<div class="lwr">'+row+'<button class="lwx" onclick="endLw_(this,\''+x.id+'\')">إنهاء</button></div>':row;}).join(''):'<div class="empty2">لا يوجد</div>';
+  if(dec&&it.length)$('msg6').textContent='الأسماء تفضل في القائمة حتى لو انتهت المدة. اضغط «إنهاء» لإزالة الفرد من العمل الخفيف.';
   show('lst');if(!noPush){try{history.pushState({v:'lst',k:k},'');}catch(e){}}bump_();
 }
 

@@ -589,7 +589,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='25';
+var VER='26';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -672,10 +672,11 @@ function person_(id){
   var fields=[];for(var j=3;j<M.head.length;j++)if(String(M.head[j]).trim())fields.push([M.head[j],r[j]]);
   var today=new Date();today.setHours(0,0,0,0);
   var sections=DATA.sheets.map(function(s,si){
-    var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[],nt=isNtd_(s.title),iX=head.indexOf('تاريخ التنفيذ');
+    var head=s.head.slice(1),iS=head.indexOf('الحالة'),iTo=head.indexOf('إلى تاريخ'),ix=[],nt=isNtd_(s.title),iX=nX_(head);
     if(iTo<0)iTo=head.indexOf('تاريخ العودة');if(iTo<0)iTo=head.indexOf('تاريخ انتهاء الرخصة');
     var rows=[];s.rows.forEach(function(x,k){if(ser_(x[0])!==id)return;ix.push(k);var y=x.slice(1);while(y.length<head.length)y.push('');
-      if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);if(nt){var b=iX>=0?pdmy_(y[iX]):null;y[iS]=(b&&b>today)?'لم يبدأ':((!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي');}
+      if(nt&&iS>=0&&iTo<0){var b0=iX>=0?pdmy_(y[iX]):null;y[iS]=(b0&&b0>today)?'لم يبدأ':'ساري';}
+      else if(iS>=0&&iTo>=0){var d=pdmy_(y[iTo]);if(nt){var b=iX>=0?pdmy_(y[iX]):null;y[iS]=(b&&b>today)?'لم يبدأ':((!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي');}
         else y[iS]=(!String(y[iTo]).trim()||(d&&d>=today))?'ساري':'منتهي';}rows.push(y);});
     return {title:s.title,head:head,rows:rows,si:si,ix:ix};});
   var hb=M.head.indexOf('تاريخ الميلاد'),ha=M.head.indexOf('تاريخ التعيين');
@@ -721,13 +722,15 @@ function showP_(p){
   })();
   P=p;renderTiles_();showMain_();bump_();
 }
+function nX_(h){var i=h.indexOf('تاريخ بداية الانتداب');return i>=0?i:h.indexOf('تاريخ التنفيذ');}
+function nT_(h){var i=h.indexOf('جهة الانتداب');return i>=0?i:h.indexOf('إلى');}
 function isNtd_(t){return /^الانتداب/.test(String(t).trim());}
 var AC={'السائقين':['#3D5A80','#E6EEF6','⛟'],'الانتدابات':['#0E7C86','#E2F3F4','⇄'],'الانتداب الداخلي':['#0E7C86','#E2F3F4','⇄'],'الانتداب الخارجي':['#0E5E86','#E2EEF4','✈'],'الغياب':['#5B3FA0','#EFEAF8','⌛'],'الجزاءات':['#B3121A','#FCE8E8','!'],'الإجازات المرضية':['#1F5FBF','#E6EEFA','+'],'العمل الخفيف':['#E8711A','#FFF0E0','✎']};
 function r_(r,i){return i>=0?(r[i]||''):'';}
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
 function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;var ti=-1;s.head.forEach(function(k,i){if(String(k).trim()==='إلى')ti=i;});if(ti>=0)pi=ti;var le=s.head.indexOf('تاريخ انتهاء الرخصة');if(le>=0){di=le;pi=-2;}return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
-function sk_(s,c){var ix=s.head.indexOf('تاريخ التنفيذ');if(ix<0)ix=c.d;return function(r){var v=pd_(ix>=0?r[ix]:'');if(!v&&c.d>=0)v=pd_(r[c.d]);if(!v){for(var k=3;k<r.length&&!v;k++)v=pd_(r[k]);}return v;};}
+function sk_(s,c){var ix=nX_(s.head);if(ix<0)ix=c.d;return function(r){var v=pd_(ix>=0?r[ix]:'');if(!v&&c.d>=0)v=pd_(r[c.d]);if(!v){for(var k=3;k<r.length&&!v;k++)v=pd_(r[k]);}return v;};}
 function order_(s){var c=cols_(s),k=sk_(s,c);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return (k(s.rows[b])-k(s.rows[a]))||(b-a);});}
 function renderTiles_(){
   var h='<div class="tiles">';
@@ -1034,7 +1037,7 @@ function buildLists_(){
       if(d>=m0)add('penM',r[0],fmt_(d)+(iW>=0?' · '+r[iW]:''));
       if(d>=six){var k=ser_(r[0]);cnt[k]=(cnt[k]||0)+1;}});
     Object.keys(cnt).forEach(function(k){if(cnt[k]>=3)add('penR',k,cnt[k]+' جزاءات في آخر سنة');});}
-  DATA.sheets.forEach(function(sh){if(!isNtd_(sh.title))return;var h5=sh.head,iX=h5.indexOf('تاريخ التنفيذ'),iR=h5.indexOf('تاريخ العودة'),iT=h5.indexOf('إلى'),seen={};
+  DATA.sheets.forEach(function(sh){if(!isNtd_(sh.title))return;var h5=sh.head,iX=nX_(h5),iR=h5.indexOf('تاريخ العودة'),iT=nT_(h5),seen={};
     sh.rows.forEach(function(r){var id=ser_(r[0]);if(!pm[id]||seen[id])return;var to=String(iT>=0?r[iT]:'');if(/الشهيد/.test(to))return;var b=iX>=0?pdmy_(r[iX]):null,e=iR>=0?pdmy_(r[iR]):null;
       if(b&&b<=T&&(!e||e>=T)){seen[id]=1;add('ntd',r[0],to+(iR>=0&&r[iR]?' — حتى '+r[iR]:''));}});});
   var dv=sheet_('السائقين');if(dv){var iE=dv.head.indexOf('تاريخ انتهاء الرخصة'),sd={};dv.rows.forEach(function(r){var id=ser_(r[0]);if(pm[id]&&!sd[id]){sd[id]=1;add('drv',r[0],iE>=0&&r[iE]?'الرخصة حتى '+r[iE]:'');}});dv.rows.forEach(function(r){if(!pm[ser_(r[0])]||iE<0)return;var e=pdmy_(r[iE]);if(!e)return;var dd=Math.round((e-T)/864e5);
@@ -1277,16 +1280,37 @@ function emptyPend_(){return {add:[],del:[],edit:[],ph:[],sheets:[],delPh:[]};}
 function hasPend_(){var p=DATA&&DATA.pend;return !!(p&&['add','del','edit','ph','sheets','delPh'].some(function(k){return p[k]&&p[k].length;}));}
 
 function onLogin_(un,p,mid){
+  /* دخول سريع: لو فيه نسخة محفوظة لنفس المستخدم وكلمة السر صحيحة، تفتح فورًا ويتم التحقق والتحديث في الخلفية */
+  return kget_('box').then(function(box){
+    if(!box||!META||META.mode!=='online'||META.name!==un)return slowLogin_(un,p,mid);
+    return dec_(box,p).then(function(d){DATA=d;PASS=p;TOKEN=null;OFFLINE=(navigator.onLine===false);netb_();setTimeout(function(){bgLogin_(un,p);},30);},
+      function(){return slowLogin_(un,p,mid);});
+  });
+}
+function bgLogin_(un,p){
+  sync_('جارٍ الاتصال بالخادم…','');
+  api_('login',{name:un,password:p}).then(function(r){
+    if(!r.ok){
+      if(r.code==='bad')return wipeLocal_().then(function(){lock_();$('msg').textContent='كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.';});
+      sync_(r.msg||'تعذر الاتصال بالخادم.','err');return;}
+    TOKEN=r.token;OFFLINE=false;META.role=r.role;META.name=r.name;kset_('meta',META);netb_();
+    var go=hasPend_()?push_():Promise.resolve();
+    return go.then(function(){if(String(r.ver)!==String(DATA.ver)){sync_('جارٍ تحديث البيانات…','');return refresh_();}}).then(function(){sync_('','');redraw_();if(typeof menu_==='function'&&!$('menu').classList.contains('hide'))menu_();});
+  },function(e){OFFLINE=true;netb_();redraw_();sync_('','');});
+}
+function slowLogin_(un,p,mid){
   return api_('login',{name:un,password:p}).then(function(r){
     if(!r.ok){
       if(r.code==='bad')return kget_('box').then(function(box){if(!box||!META||META.name!==un)throw {bad:true};
         return dec_(box,p).then(function(){return wipeLocal_().then(function(){throw {msg:'كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.'};});},function(){throw {bad:true};});});
       throw {msg:r.msg};}
     TOKEN=r.token;OFFLINE=false;META={mode:'online',role:r.role,name:r.name,at:Date.now()};localStorage.setItem('rv2_un',r.name);
-    return kget_('box').then(function(box){return box?dec_(box,p).catch(function(){return null;}):null;}).then(function(old){return pullApply_(old,p,mid);});
+    return kget_('box').then(function(box){return box?dec_(box,p).catch(function(){return null;}):null;}).then(function(old){
+      if(old&&String(old.ver)===String(r.ver)){DATA=old;PASS=p;META.ver=r.ver;return save_().then(function(){return kset_('meta',META);});}
+      return pullApply_(old,p,mid);});
   },function(e){
     if(!e||!e.net)throw e;
-    return kget_('box').then(function(box){if(!box||!isOn_()||!META.name)throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};if(META.name!==un)throw {bad:true};
+    return kget_('box').then(function(box){if(!box||!isOn_()||!META||!META.name)throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};if(META.name!==un)throw {bad:true};
       return dec_(box,p).then(function(d){DATA=d;PASS=p;OFFLINE=true;netb_();},function(){throw {bad:true};});});
   });
 }
@@ -1316,7 +1340,8 @@ function relogin_(){if(!PASS||!META||!META.name)return Promise.reject({});return
   throw {msg:r.msg};});}
 function push_(){
   if(!isOn_()||!DATA||!hasPend_())return Promise.resolve();
-  if(OFFLINE||!TOKEN){sync_('لم يتم الحفظ على الخادم بعد (لا يوجد اتصال). سيتم الحفظ تلقائيًا عند عودة الإنترنت.','err');return Promise.resolve();}
+  if(!OFFLINE&&!TOKEN)return Promise.resolve();
+  if(OFFLINE){sync_('لم يتم الحفظ على الخادم بعد (لا يوجد اتصال). سيتم الحفظ تلقائيًا عند عودة الإنترنت.','err');return Promise.resolve();}
   if(SYNCING)return Promise.resolve();SYNCING=true;
   var pd=DATA.pend,snap=JSON.parse(JSON.stringify(pd)),photos={};(snap.ph||[]).forEach(function(id){if(DATA.photos&&DATA.photos[id])photos[id]=DATA.photos[id];});
   sync_('جارٍ الحفظ على الخادم…','');
@@ -1326,10 +1351,10 @@ function push_(){
     ['add','del','edit','sheets','delPh'].forEach(function(k){DATA.pend[k]=(DATA.pend[k]||[]).slice((snap[k]||[]).length);});
     DATA.pend.ph=(DATA.pend.ph||[]).filter(function(id){return (snap.ph||[]).indexOf(id)<0;});
     (snap.ph||[]).forEach(function(id){if(r.ph&&r.ph[id]){DATA.phst=DATA.phst||{};DATA.phst[id]=r.ph[id];}});
-    var mine=+DATA.ver||0;DATA.ver=r.ver;
+    var mine=parseInt(DATA.ver,10)||0;DATA.ver=r.ver;
     return save_().then(function(){
       if(r.conflicts&&r.conflicts.length){sync_('لم يتم حفظ بعض التعديلات: '+r.conflicts[0]+' تم تحميل أحدث نسخة.','err');return refresh_();}
-      sync_('تم الحفظ على الخادم ✓','ok');if(+r.ver>mine+1)return refresh_();});
+      sync_('تم الحفظ على الخادم ✓','ok');if((parseInt(r.ver,10)||0)>mine+1)return refresh_();});
   },function(){SYNCING=false;OFFLINE=true;netb_();sync_('لم يتم الحفظ على الخادم بعد (لا يوجد اتصال). سيتم الحفظ تلقائيًا عند عودة الإنترنت.','err');});
 }
 function refresh_(){if(!DATA||!isOn_())return Promise.resolve();var cur=DATA;

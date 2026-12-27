@@ -37,7 +37,8 @@ function route_(b) {
 /* ---------- أدوات ---------- */
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(25000); try { return fn(); } finally { l.releaseLock(); } }
-function ver_() { return String(PropertiesService.getScriptProperties().getProperty('ver') || '0'); }
+/* رقم الإصدار = عداد التعديلات + عدد سطور سجل التعديلات، فأي تعديل مسجل في السجل (حتى لو مباشرة في الشيت) يوصل للأجهزة */
+function ver_() { return String(PropertiesService.getScriptProperties().getProperty('ver') || '0') + '.' + logSheet_().getLastRow(); }
 function bump_() { var p = PropertiesService.getScriptProperties(); p.setProperty('ver', String((+p.getProperty('ver') || 0) + 1)); }
 function now_() { return Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'); }
 function rand_() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); }

@@ -265,6 +265,8 @@ details[open] summary:after{content:"▴"}
 .lrow b{color:var(--navy)}.lrow span{font-weight:800;color:#8C6A1C;font-size:12.5px}.lrow small{display:block;font-size:11.5px;color:#6B6450;font-weight:700}.lrow p{margin:4px 0 0;font-size:12px;color:#333;word-break:break-word}
 
 .lwr{display:flex;gap:8px;align-items:stretch}.lwr .rs{flex:1;min-width:0}.lwx{flex:none;align-self:center;height:40px;border:1px solid #E8711A;background:#FFF0E0;color:#B4500C;font:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:0 10px;cursor:pointer}.lwx.cf{background:#B3121A;border-color:#B3121A;color:#fff}
+.lwx.rv{border-color:#1B7A3A;background:#E6F4EA;color:#1B7A3A}.lwx.rv.cf{background:#1B7A3A;color:#fff}
+.lwlink{display:block;width:100%;margin:0 0 10px;padding:10px;border:1px dashed #C9A646;background:#FFFBEF;color:#8C6A1C;font:inherit;font-weight:800;border-radius:12px;cursor:pointer}
 /* ===== desktop premium layout ===== */
 @media screen and (min-width:960px){
  body{background:linear-gradient(180deg,#081440 0,#0A1A52 210px,#F3EEE2 210px,#F7F3EA 100%)}
@@ -591,7 +593,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='27';
+var VER='28';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -1025,12 +1027,14 @@ function buildLists_(){
   var lw=sheet_('العمل الخفيف');
   if(lw){var h=lw.head,iTo=h.indexOf('إلى تاريخ'),iT=h.indexOf('نوع العمل المسموح'),iF=h.indexOf('من تاريخ'),iSt=h.indexOf('الحالة'),best={};
     /* العمل الخفيف يفضل ظاهر لحد ما المدير يختار إنهاءه (الحالة = منتهي)، حتى لو المدة خلصت */
+    var done={};lw.rows.forEach(function(r){var id=ser_(r[0]);if(pm[id]&&iSt>=0&&String(r[iSt]).trim()==='منتهي'){var f=iF>=0?(pdmy_(r[iF])||0):0;if(!done[id]||f>=done[id].f)done[id]={r:r,f:f};}});
     lw.rows.forEach(function(r,n){var id=ser_(r[0]);if(!pm[id])return;if(iSt>=0&&String(r[iSt]).trim()==='منتهي')return;
       var f=iF>=0?(pdmy_(r[iF])||0):0;if(!best[id]||f>=best[id].f)best[id]={r:r,f:f};});
     Object.keys(best).forEach(function(id){var r=best[id].r,to=iTo>=0?String(r[iTo]||'').trim():'',d=to?pdmy_(to):null,ex=d&&d<T;
       var med=iT>=0&&/السلاح/.test(String(r[iT]));
       add('lw',r[0],(iT>=0?r[iT]:'')+(to?(ex?' · انتهت المدة '+to:' · حتى '+to):''));if(med)add('med',r[0],to?(ex?'انتهت المدة '+to:'حتى '+to):'حتى غير محدد');
-      if(d){var dd=Math.round((d-T)/864e5);if(dd<=14)add('lwEnd',r[0],dd<0?'انتهت المدة '+to+' — في انتظار قرارك':'ينتهي '+to+' (بعد '+dd+' يوم)');}});}
+      if(d){var dd=Math.round((d-T)/864e5);if(dd<=14)add('lwEnd',r[0],dd<0?'انتهت المدة '+to+' — في انتظار قرارك':'ينتهي '+to+' (بعد '+dd+' يوم)');}});
+    Object.keys(done).forEach(function(id){if(best[id])return;var r=done[id].r;add('lwDone',r[0],(iT>=0?r[iT]:'')+(iF>=0&&r[iF]?' · من '+r[iF]:'')+(iTo>=0&&r[iTo]?' إلى '+r[iTo]:''));});}
   var sk=sheet_('الإجازات المرضية');
   if(sk){var h2=sk.head,iR=colIx_(h2,/الإبلاغ/),iB=colIx_(h2,/العودة/),iD=colIx_(h2,/التشخيص/);
     sk.rows.forEach(function(r){if(!pm[ser_(r[0])])return;var st=iR>=0?allDates_(r[iR])[0]:null,bk=iB>=0?pdmy_(r[iB]):null;
@@ -1062,32 +1066,37 @@ var DEF=[
  ['sum','ntd','منتدب حاليًا خارج القطاع','#0E7C86','#E2F3F4','⇄'],
  ['sum','lw','العمل الخفيف','#E8711A','#FFF0E0','✎'],['sum','med','ممنوع طبي (السلاح)','#B3121A','#FCE8E8','⛔'],['sum','sick','في إجازة مرضية الآن','#1F5FBF','#E6EEFA','+'],
  ['sum','penM','جزاءات السنة الحالية','#7A1020','#F8EAEC','!'],['sum','badge','تحت الملاحظة السرية','#222','#ECECEC','●'],['sum','off','أعمال ضباط','#1E78C8','#E3F1FC','★'],['sum','drv','السائقين','#3D5A80','#E6EEF6','🚗'],
+ ['hid','lwDone','عمل خفيف تم إنهاؤه','#6B7280','#F1F2F4'],
  ['alr','lic','رخص قيادة منتهية أو تنتهي قريبًا','#3D5A80','#E6EEF6'],['alr','lwEnd','عمل خفيف انتهت مدته أو تنتهي خلال 14 يوم','#E8711A','#FFF0E0'],['alr','noBack','إجازة مرضية بدون تاريخ عودة','#1F5FBF','#E6EEFA'],
  ['alr','penR','3 جزاءات أو أكثر في سنة','#B3121A','#FCE8E8'],['alr','ret','بلغ أو اقترب من سن الستين','#5B3FA0','#EFEAF8']];
 function renderDash_(){
   if(!DATA)return;var L=buildLists_(),a='',b='';
   a+='<button class="dt2" style="--ac:#0A1A52;--acb:#EEF1FA" onclick="openList_(\'all\')"><i>👥</i><div class="tx4"><b>'+DATA.main.rows.length+'</b><span>إجمالي الأفراد</span></div></button>';
   DEF.forEach(function(d){var n=(L[d[1]]||[]).length,al=d[0]==='alr',h='<button class="dt2'+(n?'':' zero')+(al?' alr':'')+'" style="--ac:'+d[3]+';--acb:'+(d[4]||'#EEF1FA')+'" onclick="openList_(\''+d[1]+'\')"><i>'+(al?n:d[5])+'</i><div class="tx4"><b>'+n+'</b><span>'+d[2]+'</span></div></button>';
-    if(d[0]==='sum')a+=h;else b+=h;});
+    if(d[0]==='hid')return;if(d[0]==='sum')a+=h;else b+=h;});
   $('dsum').innerHTML=a;$('dalr').innerHTML=b;
 }
 var CUR_LIST='';
 function canEndLw_(){return isBoss_()||(!!META&&META.mode!=='online'&&META.role==='admin');}
-function endLw_(btn,id){
-  if(!canEndLw_())return;
-  if(!btn.classList.contains('cf')){btn.classList.add('cf');btn.textContent='تأكيد؟';setTimeout(function(){if(btn.isConnected){btn.classList.remove('cf');btn.textContent='إنهاء';}},4000);return;}
-  var s=sheet_('العمل الخفيف');if(!s)return;var iS=s.head.indexOf('الحالة');
+function endLw_(btn,id,back){
+  if(!canEndLw_())return;var lab=back?'إرجاع':'إنهاء';
+  if(!btn.classList.contains('cf')){btn.classList.add('cf');btn.textContent='تأكيد؟';setTimeout(function(){if(btn.isConnected){btn.classList.remove('cf');btn.textContent=lab;}},4000);return;}
+  var s=sheet_('العمل الخفيف');if(!s)return;var iS=s.head.indexOf('الحالة'),iF=s.head.indexOf('من تاريخ');
   if(iS<0){s.head.push('الحالة');iS=s.head.length-1;}
-  var n=0;s.rows.forEach(function(r,k){if(ser_(r[0])!==id||String(r[iS]).trim()==='منتهي')return;var before=r.slice();while(r.length<s.head.length)r.push('');r[iS]='منتهي';pend_().edit.push({t:s.title,before:before,after:r.slice()});n++;});
-  if(!n)return;save_().then(function(){push_();openList_(CUR_LIST,true);$('msg6').textContent='تم إنهاء العمل الخفيف للفرد رقم '+id+'.';});}
+  var tgt=[];s.rows.forEach(function(r,k){if(ser_(r[0])!==id)return;var e=String(r[iS]).trim()==='منتهي';if(back?e:!e)tgt.push(k);});
+  if(back&&tgt.length>1){var bk=-1,bf=-1;tgt.forEach(function(k){var f=iF>=0?(pdmy_(s.rows[k][iF])||0):0;if(f>=bf){bf=f;bk=k;}});tgt=[bk];}
+  tgt.forEach(function(k){var r=s.rows[k],before=r.slice();while(r.length<s.head.length)r.push('');r[iS]=back?'':'منتهي';pend_().edit.push({t:s.title,before:before,after:r.slice()});});
+  if(!tgt.length)return;save_().then(function(){push_();openList_(CUR_LIST,true);$('msg6').textContent=(back?'تم إرجاع الفرد رقم '+id+' للعمل الخفيف.':'تم إنهاء العمل الخفيف للفرد رقم '+id+'.');});}
 function openList_(k,noPush){
   if(!DATA)return;$('msg6').textContent='';buildLists_();var d=def_(k);if(!d)return;
   CUR_LIST=k;var it=LISTS[k]||[],pm=pmap_();
   $('lstT').textContent=d[2]+' ('+it.length+')';$('lstS').textContent='بتاريخ '+fmt_(today_());
-  var dec=canEndLw_()&&/^(lw|med|lwEnd)$/.test(k);
+  var dec=canEndLw_()&&/^(lw|med|lwEnd)$/.test(k),rst=canEndLw_()&&k==='lwDone';
   $('lstR').innerHTML=it.length?it.map(function(x){var r=pm[x.id]||[];var row='<button class="rs" onclick="openP_(\''+x.id+'\')"><span class="badge">'+esc(x.id)+'</span><span class="tx"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(x.det?' · '+esc(x.det):'')+'</small></span><span class="ar">‹</span></button>';
-    return dec?'<div class="lwr">'+row+'<button class="lwx" onclick="endLw_(this,\''+x.id+'\')">إنهاء</button></div>':row;}).join(''):'<div class="empty2">لا يوجد</div>';
-  if(dec&&it.length)$('msg6').textContent='الأسماء تفضل في القائمة حتى لو انتهت المدة. اضغط «إنهاء» لإزالة الفرد من العمل الخفيف.';
+    return dec?'<div class="lwr">'+row+'<button class="lwx" onclick="endLw_(this,\''+x.id+'\')">إنهاء</button></div>':(rst?'<div class="lwr">'+row+'<button class="lwx rv" onclick="endLw_(this,\''+x.id+'\',1)">إرجاع</button></div>':row);}).join(''):'<div class="empty2">لا يوجد</div>';
+  if(canEndLw_()&&(k==='lw'||k==='lwDone')){var nd=(LISTS.lwDone||[]).length;$('lstR').innerHTML=(k==='lw'?'<button class="lwlink" onclick="openList_(\'lwDone\')">عرض من تم إنهاء عملهم الخفيف ('+nd+') — للإرجاع</button>':'<button class="lwlink" onclick="openList_(\'lw\')">› الرجوع لقائمة العمل الخفيف</button>')+$('lstR').innerHTML;}
+  if(rst&&it.length)$('msg6').textContent='اضغط «إرجاع» لإعادة الفرد إلى العمل الخفيف واحتسابه مرة أخرى.';
+  if(dec&&it.length)$('msg6').textContent='تظل الأسماء في القائمة حتى بعد انتهاء المدة. اضغط «إنهاء» لإزالة الفرد من العمل الخفيف.';
   show('lst');if(!noPush){try{history.pushState({v:'lst',k:k},'');}catch(e){}}bump_();
 }
 
@@ -1308,7 +1317,7 @@ function bgLogin_(un,p){
   sync_('جارٍ الاتصال بالخادم…','');
   api_('login',{name:un,password:p}).then(function(r){
     if(!r.ok){
-      if(r.code==='bad')return wipeLocal_().then(function(){lock_();$('msg').textContent='كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.';});
+      if(r.code==='bad')return wipeLocal_().then(function(){lock_();$('msg').textContent='كلمة السر هذه لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.';});
       sync_(r.msg||'تعذر الاتصال بالخادم.','err');return;}
     TOKEN=r.token;OFFLINE=false;META.role=r.role;META.name=r.name;kset_('meta',META);netb_();
     var go=hasPend_()?push_():Promise.resolve();
@@ -1319,7 +1328,7 @@ function slowLogin_(un,p,mid){
   return api_('login',{name:un,password:p}).then(function(r){
     if(!r.ok){
       if(r.code==='bad')return kget_('box').then(function(box){if(!box||!META||META.name!==un)throw {bad:true};
-        return dec_(box,p).then(function(){return wipeLocal_().then(function(){throw {msg:'كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.'};});},function(){throw {bad:true};});});
+        return dec_(box,p).then(function(){return wipeLocal_().then(function(){throw {msg:'كلمة السر هذه لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.'};});},function(){throw {bad:true};});});
       throw {msg:r.msg};}
     TOKEN=r.token;OFFLINE=false;META={mode:'online',role:r.role,name:r.name,at:Date.now()};localStorage.setItem('rv2_un',r.name);
     return kget_('box').then(function(box){return box?dec_(box,p).catch(function(){return null;}):null;}).then(function(old){
@@ -1327,7 +1336,7 @@ function slowLogin_(un,p,mid){
       return pullApply_(old,p,mid);});
   },function(e){
     if(!e||!e.net)throw e;
-    return kget_('box').then(function(box){if(!box||!isOn_()||!META||!META.name)throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};if(META.name!==un)throw {bad:true};
+    return kget_('box').then(function(box){if(!box||!isOn_()||!META||!META.name)throw {msg:'لا يوجد اتصال بالإنترنت. يجب أن يكون أول دخول والإنترنت متصل.'};if(META.name!==un)throw {bad:true};
       return dec_(box,p).then(function(d){DATA=d;PASS=p;OFFLINE=true;netb_();},function(){throw {bad:true};});});
   });
 }
@@ -1415,7 +1424,7 @@ function onlGo_(){
   api_('status').then(function(s){
     if(!s.ok)throw {msg:s.msg};
     if(!s.hasUsers)return api_('setup',{password:a,name:nm}).then(function(r){if(!r.ok)throw {msg:r.msg};return r;});
-    return api_('login',{name:nm,password:a}).then(function(r){if(!r.ok)throw {msg:'الخادم مُجهز بالفعل. اكتب اسم المدير وكلمة السر المسجلين على الخادم.'};if(r.role!=='admin')throw {msg:'كلمة السر دي ليست لحساب مدير.'};
+    return api_('login',{name:nm,password:a}).then(function(r){if(!r.ok)throw {msg:'الخادم مُجهز بالفعل. اكتب اسم المدير وكلمة السر المسجلين على الخادم.'};if(r.role!=='admin')throw {msg:'كلمة السر هذه ليست لحساب مدير.'};
       r.ask=true;return r;});
   }).then(function(r){TOKEN=r.token;var prev=META;META={mode:'online',role:'admin',name:r.name,at:Date.now()};PASS=a;
     var up=(!r.ask||confirm('الخادم فيه بيانات بالفعل. هل تريد استبدالها ببيانات هذا الجهاز؟\n(اضغط «إلغاء» لتحميل بيانات الخادم بدلًا من ذلك)'));
@@ -1434,7 +1443,7 @@ function usrLoad_(){$('usrL').innerHTML='<div class="shint">جارٍ التحم�
   },function(){$('usrL').innerHTML='<div class="msg">لا يوجد اتصال بالإنترنت.</div>';});}
 var USR_LIST=[];
 function usrForm_(i){var u=i==null?null:USR_LIST[i];USR_EDIT=u?u.name:null;$('usrT').textContent=u?('تعديل: '+u.name):'إضافة مستخدم جديد';
-  $('usrN').value=u?u.name:'';$('usrR').value=u?u.role:'viewer';$('usrP').value='';$('usrP').placeholder=u?'كلمة سر جديدة (اتركها فاضية لو مش هتغيرها)':'كلمة السر (6 حروف أو أرقام على الأقل)';$('usrA').checked=u?u.active:true;$('usrM').textContent='';}
+  $('usrN').value=u?u.name:'';$('usrR').value=u?u.role:'viewer';$('usrP').value='';$('usrP').placeholder=u?'كلمة سر جديدة (اتركها فارغة إذا لم ترد تغييرها)':'كلمة السر (6 حروف أو أرقام على الأقل)';$('usrA').checked=u?u.active:true;$('usrM').textContent='';}
 function usrSave_(){var b={name:$('usrN').value.trim(),oldName:USR_EDIT||'',role:$('usrR').value,password:$('usrP').value.trim(),active:$('usrA').checked};
   $('usrM').style.color='';$('usrM').textContent='جارٍ الحفظ…';
   api_('userSave',b).then(function(r){if(!r.ok){$('usrM').textContent=r.msg;return;}

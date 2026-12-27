@@ -111,7 +111,7 @@ function userSave_(u, b) {
   if (!cur && pw.length < 6) return { ok: false, msg: 'كلمة السر 6 حروف أو أرقام على الأقل.' };
   if (pw && pw.length < 6) return { ok: false, msg: 'كلمة السر 6 حروف أو أرقام على الأقل.' };
   var active = b.active === false ? 'لا' : 'نعم';
-  if (cur && cur.role === 'مدير' && (role !== 'مدير' || active === 'لا') && list.filter(function (x) { return x.role === 'مدير' && x.active; }).length < 2) return { ok: false, msg: 'لازم يفضل مدير واحد مفعل على الأقل.' };
+  if (cur && cur.role === 'مدير' && (role !== 'مدير' || active === 'لا') && list.filter(function (x) { return x.role === 'مدير' && x.active; }).length < 2) return { ok: false, msg: 'يجب أن يبقى مدير واحد مفعل على الأقل.' };
   var sh = usrSheet_();
   if (cur) { sh.getRange(cur.row, 1, 1, 3).setValues([[name, role, active]]);
     if (pw) { var salt = rand_().slice(0, 16); sh.getRange(cur.row, 5, 1, 2).setValues([[salt, hash_(salt, pw)]]); } }
@@ -123,7 +123,7 @@ function userDel_(u, b) {
   var list = users_(), cur = null; list.forEach(function (x) { if (x.name === s_(b.name)) cur = x; });
   if (!cur) return { ok: false, msg: 'المستخدم غير موجود.' };
   if (cur.name === u.name) return { ok: false, msg: 'لا يمكنك حذف حسابك أنت.' };
-  if (cur.role === 'مدير' && list.filter(function (x) { return x.role === 'مدير'; }).length < 2) return { ok: false, msg: 'لازم يفضل مدير واحد على الأقل.' };
+  if (cur.role === 'مدير' && list.filter(function (x) { return x.role === 'مدير'; }).length < 2) return { ok: false, msg: 'يجب أن يبقى مدير واحد على الأقل.' };
   usrSheet_().deleteRow(cur.row); log_(u.name, 'حذف مستخدم', '', '', cur.name); return { ok: true };
 }
 

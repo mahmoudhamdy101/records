@@ -353,8 +353,8 @@ details[open] summary:after{content:"▴"}
 
   <!-- أول مرة: مفيش بيانات على الجهاز -->
   <div id="setup" class="card hide">
-   <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)">الدخول إلى سجلات الأفراد</div>
-   <div class="shint" style="margin-top:6px">أدخل كلمة السر الخاصة بك التي أعطاها لك المدير.</div>
+   <div class="center" style="font-size:18px;font-weight:900;color:var(--navy)">تسجيل الدخول</div>
+   <input class="sbox" id="oun" autocomplete="username" placeholder="اسم المستخدم" style="margin-top:10px">
    <input class="sbox pw" id="opw" type="password" autocomplete="current-password" placeholder="كلمة السر" style="margin-top:10px">
    <button class="btn" id="ogo" onclick="firstLogin_()">دخول</button>
    <div class="spin" id="ospin"></div>
@@ -393,8 +393,8 @@ details[open] summary:after{content:"▴"}
 
   <!-- الدخول -->
   <div id="login" class="card hide">
-   <div class="center" id="hdr1">ملف رقم <span class="badge" id="sn"></span></div><div class="center hide" id="hdr2" style="font-size:18px;font-weight:900;color:var(--navy)">البحث في سجلات الأفراد</div>
-   <label>أدخل كلمة السر</label>
+   <div class="center" id="hdr1">ملف رقم <span class="badge" id="sn"></span></div><div class="center hide" id="hdr2" style="font-size:18px;font-weight:900;color:var(--navy)">تسجيل الدخول</div>
+   <input class="sbox hide" id="pun" autocomplete="username" placeholder="اسم المستخدم" style="margin-bottom:8px">
    <input class="sbox pw" id="pw" type="password" autocomplete="current-password" placeholder="كلمة السر">
    <button class="btn" id="go">فتح البيانات</button>
    <div class="spin" id="spin"></div>
@@ -478,7 +478,7 @@ details[open] summary:after{content:"▴"}
   <div id="onl" class="card hide">
    <div class="bar"><button class="back" onclick="menu_()">› رجوع</button><div class="bt"><b>تشغيل البرنامج أونلاين</b><small>مرة واحدة فقط من جهاز المدير</small></div></div>
    <div class="shint" style="text-align:right;line-height:1.9">سيتم رفع كل البيانات والصور الموجودة على هذا الجهاز إلى الخادم، وبعدها أي تعديل يظهر عند كل المستخدمين. اختر كلمة سر المدير على الخادم (يمكن أن تكون نفس كلمة السر الحالية).</div>
-   <input class="sbox" id="onlN" placeholder="اسم المدير" value="المدير" style="margin-top:8px">
+   <input class="sbox" id="onlN" placeholder="اسم المستخدم للمدير (مثل: محمود)" style="margin-top:8px">
    <input class="sbox pw" id="onlP1" type="password" autocomplete="new-password" placeholder="كلمة سر المدير" style="margin-top:8px">
    <input class="sbox pw" id="onlP2" type="password" autocomplete="new-password" placeholder="أعد كتابتها" style="margin-top:8px">
    <button class="btn" id="onlGo" onclick="onlGo_()">تشغيل أونلاين ورفع البيانات</button>
@@ -558,7 +558,7 @@ function dec_(box,pass){return key_(pass,unb64_(box.salt)).then(function(k){retu
   .then(function(pt){return JSON.parse(new TextDecoder().decode(pt));});}
 
 /* ================= البدء ================= */
-var VER='23';
+var VER='24';
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});
@@ -567,10 +567,10 @@ if('serviceWorker' in navigator){
 var UPD_READY=false;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 $('sn').textContent=PID||'—';$('verL').textContent='إصدار البرنامج '+VER;$('verS').textContent='إصدار البرنامج '+VER;
-if(!PID){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='الدخول إلى البحث';document.title='البحث — سجلات الأفراد';}
+if(!PID){$('hdr1').classList.add('hide');$('hdr2').classList.remove('hide');$('go').textContent='دخول';document.title='سجلات الأفراد';}
 function boot_(){kget_('meta').then(function(m){META=m||null;
   if(!META){show('setup');return;}
-  show('login');$('toOnl').classList.toggle('hide',META.mode==='online');setTimeout(function(){$('pw').focus();},50);
+  show('login');$('toOnl').classList.toggle('hide',META.mode==='online');$('pun').classList.toggle('hide',META.mode!=='online');$('pun').value=META.name||'';setTimeout(function(){$(META.mode==='online'&&!META.name?'pun':'pw').focus();},50);
 }).catch(function(){show('setup');$('msg').textContent='';});}
 boot_();
 
@@ -583,7 +583,7 @@ function open_(){
   if(left){$('msg').textContent='الصفحة مغلقة مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد '+Math.ceil(left/60000)+' دقيقة.';return;}
   var p=$('pw').value;if(!p){$('msg').textContent='أدخل كلمة السر.';return;}
   $('go').disabled=true;$('spin').style.display='block';$('msg').textContent='';
-  if(isOn_()){onLogin_(p,'msg').then(function(){localStorage.removeItem('rv2_try');$('pw').value='';done_();afterUnlock_();},function(e){done_();$('pw').value='';if(e&&e.bad)badTry_('msg');else $('msg').textContent=(e&&e.msg)||'تعذر الدخول.';});return;}
+  if(isOn_()){var un=$('pun').value.trim();if(!un){done_();$('msg').textContent='أدخل اسم المستخدم.';return;}onLogin_(un,p,'msg').then(function(){localStorage.removeItem('rv2_try');$('pw').value='';done_();afterUnlock_();},function(e){done_();$('pw').value='';if(e&&e.bad)badTry_('msg');else $('msg').textContent=(e&&e.msg)||'تعذر الدخول.';});return;}
   kget_('box').then(function(box){return dec_(box,p);}).then(function(d){
     localStorage.removeItem('rv2_try');DATA=d;PASS=p;$('pw').value='';done_();afterUnlock_();
   }).catch(function(){
@@ -595,7 +595,7 @@ function open_(){
 }
 function badTry_(mid){var n=(+localStorage.getItem('rv2_try')||0)+1;
   if(n>=MAX_TRY){localStorage.setItem('rv2_block',Date.now()+BLOCK_MIN*60000);localStorage.removeItem('rv2_try');$(mid).textContent='تم إغلاق الصفحة لمدة '+BLOCK_MIN+' دقيقة.';}
-  else{localStorage.setItem('rv2_try',n);$(mid).textContent='كلمة السر غير صحيحة. المحاولات المتبقية: '+(MAX_TRY-n)+'.';}}
+  else{localStorage.setItem('rv2_try',n);$(mid).textContent=(isOn_()||mid==='omsg'?'اسم المستخدم أو كلمة السر غير صحيح':'كلمة السر غير صحيحة')+'. المحاولات المتبقية: '+(MAX_TRY-n)+'.';}}
 function done_(){$('go').disabled=false;$('spin').style.display='none';}
 function afterUnlock_(){
   bump_();
@@ -609,7 +609,7 @@ var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(docume
 function lock_(){
   clearTimeout(timer);scanClose_();DATA=null;PASS=null;P=null;TOKEN=null;OFFLINE=false;netb_();
   $('ph').removeAttribute('src');$('grid').innerHTML='';$('hm').innerHTML='';$('secs').innerHTML='';$('sub').innerHTML='';$('nm').textContent='';$('res').innerHTML='';$('q').value='';
-  showMain_();if(!META){show('setup');return;}show('login');setTimeout(function(){$('pw').focus();},50);
+  showMain_();if(!META){show('setup');return;}show('login');$('pun').classList.toggle('hide',META.mode!=='online');$('pun').value=META.name||'';setTimeout(function(){$('pw').focus();},50);
 }
 
 /* ================= البحث ================= */
@@ -696,7 +696,8 @@ function r_(r,i){return i>=0?(r[i]||''):'';}
 function ac_(t){return AC[String(t).trim()]||['#0A1A52','#EEF1FA','•'];}
 function cols_(s){var di=-1,pi=-1,si=-1,xi=-1;s.head.forEach(function(k,i){k=String(k).trim();if(!k)return;if(k==='الحالة'){si=i;return;}if(di<0&&/تاريخ/.test(k))di=i;else if(pi<0&&!/تاريخ|ملاحظ/.test(k))pi=i;if(/التشخيص/.test(k))xi=i;});if(xi>=0)pi=xi;var ti=-1;s.head.forEach(function(k,i){if(String(k).trim()==='إلى')ti=i;});if(ti>=0)pi=ti;var le=s.head.indexOf('تاريخ انتهاء الرخصة');if(le>=0){di=le;pi=-2;}return {d:di,p:pi,s:si,x:xi>=0};}
 function pd_(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0;}
-function order_(s){var c=cols_(s);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return pd_(s.rows[b][c.d])-pd_(s.rows[a][c.d]);});}
+function sk_(s,c){var ix=s.head.indexOf('تاريخ التنفيذ');if(ix<0)ix=c.d;return function(r){var v=pd_(ix>=0?r[ix]:'');if(!v&&c.d>=0)v=pd_(r[c.d]);if(!v){for(var k=3;k<r.length&&!v;k++)v=pd_(r[k]);}return v;};}
+function order_(s){var c=cols_(s),k=sk_(s,c);return s.rows.map(function(r,i){return i;}).sort(function(a,b){return (k(s.rows[b])-k(s.rows[a]))||(b-a);});}
 function renderTiles_(){
   var h='<div class="tiles">';
   var gi=[],gd=false;(P.sections||[]).forEach(function(s,i){if(isNtd_(s.title))gi.push(i);});
@@ -776,10 +777,10 @@ function scanClose_(){clearInterval(scanLoop);scanLoop=null;if(stream){stream.ge
 function menu_(){if(!DATA)return;show('menu');$('msg3').textContent='';$('msg3').style.color='';$('updBox').classList.add('hide');prepUpd_();
   var adm=isAdm_(),boss=isBoss_(),on=isOn_();
   [].forEach.call(document.querySelectorAll('#menu .mi'),function(b){var c=b.classList,h=false;if(c.contains('adm')&&!adm)h=true;if(c.contains('boss')&&!boss)h=true;if(c.contains('onlo')&&!on)h=true;if(c.contains('offo')&&on)h=true;
-    if(b.id==='chpwB')h=on?OFFLINE:!adm;c.toggle('hide',h);});
+    if(b.id==='chpwB')h=on?!boss:!adm;c.toggle('hide',h);});
   $('impB').innerHTML=on?'⇪ رفع ملف Excel إلى الخادم (يستبدل كل البيانات)':'⇪ استيراد ملف Excel جديد';
   var ls=+localStorage.getItem('rv2_lastsend')||0,old=!on&&adm&&(Date.now()-ls>7*864e5);
-  $('minfo').textContent=(on?((META.name||'')+' · '+({admin:'مدير',editor:'معدّل',viewer:'مشاهد'}[META.role]||'')+' · '):'')+'آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
+  $('minfo').textContent=(on?((META.name||'')+' · '+(boss?'مدير · ':'')):'')+'آخر تحديث للبيانات: '+(DATA.built||'—')+' · '+DATA.main.rows.length+' فرد · إصدار البرنامج '+VER+(UPD_READY?' (يوجد تحديث جديد — أغلق البرنامج ثم افتحه)':'');
   if(old)$('msg3').textContent='تذكير: مر أكثر من أسبوع دون نسخة احتياطية. اضغط «إرسال ملف تحديث» واحفظه لديك.';}
 function menuClose_(){showSearch_();}
 var UPD=null;
@@ -1244,25 +1245,25 @@ function wipeLocal_(){return Promise.all([kdel_('box'),kdel_('meta')]).then(func
 function emptyPend_(){return {add:[],del:[],edit:[],ph:[],sheets:[],delPh:[]};}
 function hasPend_(){var p=DATA&&DATA.pend;return !!(p&&['add','del','edit','ph','sheets','delPh'].some(function(k){return p[k]&&p[k].length;}));}
 
-function onLogin_(p,mid){
-  return api_('login',{password:p}).then(function(r){
+function onLogin_(un,p,mid){
+  return api_('login',{name:un,password:p}).then(function(r){
     if(!r.ok){
-      if(r.code==='bad')return kget_('box').then(function(box){if(!box)throw {bad:true};
+      if(r.code==='bad')return kget_('box').then(function(box){if(!box||!META||META.name!==un)throw {bad:true};
         return dec_(box,p).then(function(){return wipeLocal_().then(function(){throw {msg:'كلمة السر دي لم تعد صالحة، وتم حذف النسخة المحفوظة على هذا الجهاز. اطلب كلمة السر من المدير.'};});},function(){throw {bad:true};});});
       throw {msg:r.msg};}
-    TOKEN=r.token;OFFLINE=false;META={mode:'online',role:r.role,name:r.name,at:Date.now()};
+    TOKEN=r.token;OFFLINE=false;META={mode:'online',role:r.role,name:r.name,at:Date.now()};localStorage.setItem('rv2_un',r.name);
     return kget_('box').then(function(box){return box?dec_(box,p).catch(function(){return null;}):null;}).then(function(old){return pullApply_(old,p,mid);});
   },function(e){
     if(!e||!e.net)throw e;
-    return kget_('box').then(function(box){if(!box||!isOn_())throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};
+    return kget_('box').then(function(box){if(!box||!isOn_()||!META.name)throw {msg:'لا يوجد اتصال بالإنترنت. أول دخول لازم يكون والنت شغال.'};if(META.name!==un)throw {bad:true};
       return dec_(box,p).then(function(d){DATA=d;PASS=p;OFFLINE=true;netb_();},function(){throw {bad:true};});});
   });
 }
 function firstLogin_(){
   var left=blockLeft_();if(left){$('omsg').textContent='الصفحة مغلقة مؤقتًا بسبب محاولات خاطئة. حاول بعد '+Math.ceil(left/60000)+' دقيقة.';return;}
-  var p=$('opw').value;if(!p){$('omsg').textContent='أدخل كلمة السر.';return;}
+  var un=$('oun').value.trim(),p=$('opw').value;if(!un){$('omsg').textContent='أدخل اسم المستخدم.';return;}if(!p){$('omsg').textContent='أدخل كلمة السر.';return;}
   var keep=META;META={mode:'online'};$('ogo').disabled=true;$('ospin').style.display='block';$('omsg').textContent='';
-  onLogin_(p,'omsg').then(function(){localStorage.removeItem('rv2_try');$('opw').value='';$('ogo').disabled=false;$('ospin').style.display='none';VIEWID=PID;afterUnlock_();},
+  onLogin_(un,p,'omsg').then(function(){localStorage.removeItem('rv2_try');$('opw').value='';$('ogo').disabled=false;$('ospin').style.display='none';VIEWID=PID;afterUnlock_();},
    function(e){META=keep;$('ogo').disabled=false;$('ospin').style.display='none';$('opw').value='';if(e&&e.bad)badTry_('omsg');else $('omsg').textContent=(e&&e.msg)||'تعذر الدخول.';});
 }
 function pullApply_(old,p,mid){
@@ -1278,7 +1279,7 @@ function fetchPhotos_(need,d,idx,mid){var i=0,B=20;
   function next(){if(i>=need.length)return Promise.resolve();var ids=need.slice(i,i+B);setTxt_(mid,'جارٍ تحميل الصور '+Math.min(i+B,need.length)+' من '+need.length+'…');
     return api_('photos',{ids:ids},90000).then(function(r){if(r.ok)Object.keys(r.photos||{}).forEach(function(id){if(r.photos[id]){d.photos[id]=r.photos[id];d.phst[id]=idx[id];}});i+=B;return next();});}
   return next();}
-function relogin_(){if(!PASS)return Promise.reject({});return api_('login',{password:PASS}).then(function(r){
+function relogin_(){if(!PASS||!META||!META.name)return Promise.reject({});return api_('login',{name:META.name,password:PASS}).then(function(r){
   if(r.ok){TOKEN=r.token;META.role=r.role;META.name=r.name;if(OFFLINE){OFFLINE=false;netb_();redraw_();}return true;}
   if(r.code==='bad'){var m='تم تغيير كلمة السر أو إيقاف هذا الحساب. ادخل بكلمة السر الجديدة.';lock_();$('msg').textContent=m;}
   throw {msg:r.msg};});}
@@ -1341,7 +1342,7 @@ function onlGo_(){
   api_('status').then(function(s){
     if(!s.ok)throw {msg:s.msg};
     if(!s.hasUsers)return api_('setup',{password:a,name:nm}).then(function(r){if(!r.ok)throw {msg:r.msg};return r;});
-    return api_('login',{password:a}).then(function(r){if(!r.ok)throw {msg:'الخادم مُجهز بالفعل. اكتب كلمة سر المدير المسجلة على الخادم.'};if(r.role!=='admin')throw {msg:'كلمة السر دي ليست لحساب مدير.'};
+    return api_('login',{name:nm,password:a}).then(function(r){if(!r.ok)throw {msg:'الخادم مُجهز بالفعل. اكتب اسم المدير وكلمة السر المسجلين على الخادم.'};if(r.role!=='admin')throw {msg:'كلمة السر دي ليست لحساب مدير.'};
       r.ask=true;return r;});
   }).then(function(r){TOKEN=r.token;var prev=META;META={mode:'online',role:'admin',name:r.name,at:Date.now()};PASS=a;
     var up=(!r.ask||confirm('الخادم فيه بيانات بالفعل. هل تريد استبدالها ببيانات هذا الجهاز؟\n(اضغط «إلغاء» لتحميل بيانات الخادم بدلًا من ذلك)'));
